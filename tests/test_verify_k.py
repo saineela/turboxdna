@@ -208,6 +208,15 @@ def test_row_tokens_are_the_greedy_tokens_and_make_no_logits(make, plain, monkey
         vc.same(rows[1], plain[t + 1], "a row read after its neighbours' tokens")
         assert rows.token(1) == host_work.greedy(plain[t + 1])
     assert fast >= 7       # the slow way only for the odd row
+    from ngpu import head
+    top = head.screen_top()
+    if top is not None:    # the kernel's candidates in place of numpy's: the same tokens
+        monkeypatch.setattr(e, "top", top)
+        again = e.step_verify_k(IDS[60], IDS[61:68], 60)
+        made.clear()
+        assert [again.token(i) for i in range(8)] == [host_work.greedy(plain[60 + i]) for i in range(8)]
+        assert len(made) <= 1
+        monkeypatch.setattr(e, "top", None)
     e.step(IDS[0], 0)
     with pytest.raises(RuntimeError, match="later pass"):
         rows.token(2)

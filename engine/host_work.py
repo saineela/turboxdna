@@ -72,6 +72,14 @@ def greedy_token(raw, h, lm_rows, bf16, topk):
     Why it is the same token: the candidates are the same set (the threshold sample, every 16th value, holds the same values in
     both orders); their exact logits are the same products in the same order; and after rescoring every other logit is at most
     the lowest exact one, so the first highest logit is the first highest exact one"""
+    ids = candidates(raw, topk)
+    return None if ids is None else exact_token(ids, h, lm_rows, bf16)
+
+
+def candidates(raw, topk):
+    """top_ids of the logits that raw holds in the NPU's block order: the vocabulary ids of the topk highest, ascending; None
+    where top_ids would hand over to torch.topk or anything is not finite or huge. ngpu/head_kern.cc's hk_top is the same in
+    one pass over raw"""
     n = len(raw)
     if n % 64 or n < 8 * topk or topk < 1:
         return None
@@ -87,7 +95,11 @@ def greedy_token(raw, h, lm_rows, bf16, topk):
     best = c[x >= np.partition(x, len(c) - topk)[len(c) - topk]]
     if len(best) != topk:
         return None
-    ids = np.sort((best & ~63) | (_BLOCK[(best >> 4) & 3] << 4) | (best & 15))
+    return np.sort((best & ~63) | (_BLOCK[(best >> 4) & 3] << 4) | (best & 15))
+
+
+def exact_token(ids, h, lm_rows, bf16):
+    """the candidate (ids ascending) with the highest exact logit, the first of them; None if they are all equal or not finite"""
     exact = (_rows_f32(np.ascontiguousarray(lm_rows[ids]), bf16) @ h).numpy()
     j = int(exact.argmax())
     if not -_HUGE < float(exact.min()) < float(exact[j]) < _HUGE:
@@ -96,6 +108,23 @@ def greedy_token(raw, h, lm_rows, bf16, topk):
 
 
 greedy.by_row = True   # rows.token(i) of krow_host.LazyRows gives greedy(rows[i]): ngpu.draft asks the rows
+
+
+def native_top(log=None):
+    """NPU_TOP: native (default), candidates() by the draft head's AVX-512 kernel if this PC can build it; numpy. Returns the
+    function (raw, topk) -> ids or None, or None for numpy"""
+    mode = os.environ.get("NPU_TOP") or "native"
+    if mode not in ("native", "numpy"):
+        raise ValueError(f"NPU_TOP={mode!r}: native or numpy")
+    if mode == "numpy":
+        return None
+    try:
+        from ngpu.head import screen_top
+        return screen_top(log)
+    except Exception as e:   # no compiler, no project on the path: numpy does the same
+        if log:
+            log(f"native candidate search not used ({type(e).__name__}: {e})")
+        return None
 
 
 def _torch_pick(lg):

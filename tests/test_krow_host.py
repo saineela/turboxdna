@@ -107,6 +107,46 @@ def test_greedy_token_leaves_ties_and_small_vocabularies_to_the_slow_way():
     assert host_work.greedy_token(raw, h, rows, True, 64) is not None
 
 
+def test_the_kernel_s_candidates_are_numpy_s():
+    from ngpu import head
+    top = head.screen_top()
+    if top is None:
+        pytest.skip("no AVX-512 or no compiler")
+    rng = np.random.default_rng(4)
+    for n in (128256, 8192, 512):
+        for scale in (1.0, 30.0):
+            raw = (scale * rng.standard_normal(n)).astype(np.float32)
+            want = host_work.candidates(raw, 64)
+            got = top(raw, 64)
+            assert want is not None and got.tolist() == want.tolist()
+    raw = lm_case(3)[0]
+    order = np.argsort(raw)
+    tied = raw.copy()
+    tied[order[-70:-60]] = raw[order[-64]]
+    low = raw.copy()
+    low[order[-300:]] = raw[order[-300]]             # the sample's threshold is reached by fewer than 64 distinct values
+    for x in (tied, low, raw[:448], raw[:8190]):
+        assert top(x, 64) is None and host_work.candidates(x, 64) is None
+    flat = np.zeros(8192, np.float32)
+    flat[5::64] = 1 + np.arange(128, dtype=np.float32)  # no sampled value is high: the threshold lets everything through
+    assert top(flat, 64).tolist() == host_work.candidates(flat, 64).tolist() == list(range(64 * 64 + 5, 8192, 64))
+    for value in (float("nan"), float("inf"), float("-inf"), 3e30, -3e30):
+        for at in (0, 4097, 8191):
+            x = raw.copy()
+            x[at] = value
+            assert top(x, 64) is None
+    assert top(raw.astype(np.float64), 64) is None and top(raw[::2], 64) is None
+    assert top(raw, 64).tolist() == host_work.candidates(raw, 64).tolist()
+
+
+def test_the_top_switch(monkeypatch):
+    monkeypatch.setenv("NPU_TOP", "numpy")
+    assert host_work.native_top() is None
+    monkeypatch.setenv("NPU_TOP", "x")
+    with pytest.raises(ValueError, match="NPU_TOP"):
+        host_work.native_top()
+
+
 def test_only_the_greedy_pick_goes_by_row(monkeypatch):
     monkeypatch.delenv("NPU_PICK", raising=False)
     assert host_work.pick_from_env().by_row

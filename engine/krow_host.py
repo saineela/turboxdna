@@ -152,6 +152,7 @@ class RowEngine:
         self.serial = 0      # passes started: which one the buffers belong to
         self.passes = []     # (rows of the program, real rows, position, NPU seconds, seconds in all) since the last clear
         self.raw = np.empty(V, np.float32)   # one row of the LM head's output, out of the NPU's buffer
+        self.top = None      # host_work.native_top(): the candidates of a row in one pass over the buffer
 
     # ---- one pass ----
     def _write(self, toks, t, k):
@@ -207,8 +208,11 @@ class RowEngine:
             return None
         at = self.L.act["LOG"] + i * self.L.vocab
         self.npu.from_device(3, at, self.L.vocab)
-        np.copyto(self.raw, self.act_f32[at:at + V])   # read the NPU's buffer once
-        return host_work.greedy_token(self.raw, h, self.lm_rows, self.lm_bf16, self.topk)
+        ids = None if self.top is None else self.top(self.act_f32[at:at + V], self.topk)
+        if ids is None:
+            np.copyto(self.raw, self.act_f32[at:at + V])   # read the NPU's buffer once
+            ids = host_work.candidates(self.raw, self.topk)
+        return None if ids is None else host_work.exact_token(ids, h, self.lm_rows, self.lm_bf16)
 
     def _size(self, n, t):
         """the program for n rows at position t: the smallest that holds them, else the largest that fits (then not all rows)"""

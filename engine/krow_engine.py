@@ -233,6 +233,7 @@ class Engine(kh.RowEngine):
         self.tmax, self.pack = tmax, w.pack
         super().__init__(L, streams, dev, emb, norms, rope, lm_rows, lm_bf16, spec.V, topk)
         host_work.set_host_threads()
+        self.top = host_work.native_top(log)
         log(f"k-row engine ready: programs for {sorted(sizes)} rows, weights {w.pack['cache']} ({w.pack['recipe']}), "
             f"available memory {ge.avail_gb():.2f} GB")
 

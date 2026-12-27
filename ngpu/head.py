@@ -141,6 +141,24 @@ def build_kernel(log=None):
     return dll
 
 
+def screen_top(log=None):
+    """engine/host_work.candidates in the kernel: f(raw, k) -> the ids (int32, ascending) or None; None if there is no kernel"""
+    if not cpu_has_avx512():
+        return None
+    dll = build_kernel(log)
+    if not dll:
+        return None
+    lib = ctypes.CDLL(dll)
+    lib.hk_top.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_int, ctypes.c_void_p]
+
+    def top(raw, k):
+        if raw.dtype != np.float32 or not raw.flags.c_contiguous:
+            return None
+        ids = np.empty(k, np.int32)
+        return ids if lib.hk_top(raw.ctypes.data, len(raw), k, ids.ctypes.data) == k else None
+    return top
+
+
 def cpu_features():
     try:
         from numpy._core._multiarray_umath import __cpu_features__

@@ -6,6 +6,7 @@
 // scale[rows][cols / 128]. A step of the head reads all of its 109M weights once, so memory traffic sets the time: 55 MB in int4.
 // The vectors are rounded to int16 with one scale per vector, so a group of 128 is 4 vpmaddwd.
 #include <immintrin.h>
+#include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <condition_variable>
@@ -298,6 +299,59 @@ API int hk_attn(const float* q, const float* K, const float* V, int nkv, int rep
         _mm512_storeu_ps(o + 48, _mm512_mul_ps(a3, inv));
     }
     return 0;
+}
+
+thread_local std::vector<float> t_raw, t_smp, t_val, t_tmp;
+thread_local std::vector<int> t_idx;
+
+// For the k-row engine (engine/host_work.candidates, whose ids these are): the ids of the k highest of the LM head's n screen
+// logits raw, ascending, in vocabulary order (raw is in the NPU's order: per 64 rows the 16-row blocks 0, 2, 1, 3). Returns k, or
+// -1 where that cannot be said for sure (a value that is not finite or huge, a tie at the k-th value, a small or ragged
+// vocabulary, too few values over the threshold); the caller then takes the slow way. raw is the NPU's buffer: it is read once.
+// The threshold comes from every 64th value (candidates takes every 16th): the k highest are the same whatever it is.
+API int hk_top(const float* raw, int n, int k, int* ids) {
+    if (n % 64 || k < 1 || n < 8 * k) return -1;
+    t_raw.resize(n); t_smp.resize(n / 64); t_val.resize((size_t)n + 16); t_tmp.resize((size_t)n + 16); t_idx.resize((size_t)n + 16);
+    float* a = t_raw.data();
+    const __m512 huge = _mm512_set1_ps(1e30f);
+    __mmask16 bad = 0;
+    for (int i = 0; i < n; i += 16) {
+        const __m512 v = _mm512_loadu_ps(raw + i);
+        _mm512_storeu_ps(a + i, v);
+        bad |= _mm512_cmp_ps_mask(_mm512_abs_ps(v), huge, _CMP_NLT_UQ);   // also a NaN
+        if (!(i & 63)) t_smp[i / 64] = _mm512_cvtss_f32(v);
+    }
+    if (bad) return -1;
+    const int ns = n / 64, want = k / 16 + 2, r = ns < want ? ns : want;   // about 64 r values reach the threshold
+    std::nth_element(t_smp.begin(), t_smp.end() - r, t_smp.end());
+    const __m512 th = _mm512_set1_ps(t_smp[ns - r]);
+    int cnt = 0;
+    __m512i at = _mm512_setr_epi32(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15);
+    for (int i = 0; i < n; i += 16) {
+        const __m512 v = _mm512_loadu_ps(a + i);
+        const __mmask16 m = _mm512_cmp_ps_mask(v, th, _CMP_GE_OQ);
+        if (m) {
+            _mm512_mask_compressstoreu_ps(t_val.data() + cnt, m, v);
+            _mm512_mask_compressstoreu_epi32(t_idx.data() + cnt, m, at);
+            cnt += _mm_popcnt_u32(m);
+        }
+        at = _mm512_add_epi32(at, _mm512_set1_epi32(16));
+    }
+    if (cnt < k) return -1;
+    std::copy(t_val.begin(), t_val.begin() + cnt, t_tmp.begin());
+    std::nth_element(t_tmp.begin(), t_tmp.begin() + (cnt - k), t_tmp.begin() + cnt);
+    const float kth = t_tmp[cnt - k];
+    static const int block[4] = {0, 2, 1, 3};
+    int m = 0;
+    for (int j = 0; j < cnt; j++)
+        if (t_val[j] >= kth) {
+            if (m == k) return -1;             // a tie at the k-th value
+            const int p = t_idx[j];
+            ids[m++] = (p & ~63) | (block[(p >> 4) & 3] << 4) | (p & 15);
+        }
+    if (m != k) return -1;
+    std::sort(ids, ids + k);
+    return k;
 }
 
 // the 1-bit screen: bits[rows][cols / 8] (bit c of a row set: the weight is positive), one scale per row, one vector
