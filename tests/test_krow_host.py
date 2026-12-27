@@ -36,6 +36,84 @@ def test_greedy_refuses_logits_that_are_not_finite(value, at):
         host_work.greedy(x)
 
 
+# ---- the greedy token without the logits ----
+def to_blocks(v):
+    """logits in vocabulary order -> the LM head's output order (what unpack_logits undoes)"""
+    raw = v.reshape(-1, 4, 16).copy()
+    raw[:, [1, 2]] = raw[:, [2, 1]]
+    return raw.reshape(-1)
+
+
+def slow_token(raw, h, rows, V):
+    """the way of krow_host.RowEngine._logits, then greedy"""
+    pytest.importorskip("aie.iron", reason="needs the NPU toolchain")
+    import krow_host as kh
+    lg = torch.from_numpy(host_work.unpack_logits(raw, V))
+    kh.rescore(lg, h, rows, True, 64)
+    return host_work.greedy(lg)
+
+
+def lm_case(seed, V=8192, D=64, shift=0.0, noise=1.0):
+    rng = np.random.default_rng(seed)
+    rows = torch.from_numpy(rng.standard_normal((V, D)).astype(np.float32)).to(torch.bfloat16)
+    h = torch.from_numpy(rng.standard_normal(D).astype(np.float32))
+    screen = (rows.float() @ h).numpy() + shift + noise * rng.standard_normal(V).astype(np.float32)
+    return to_blocks(screen.astype(np.float32)), h, rows.view(torch.int16).numpy().view(np.uint16)
+
+
+@pytest.mark.parametrize("shift,noise", [(0.0, 1.0), (-30.0, 3.0), (30.0, 0.2)])
+def test_greedy_token_is_the_token_of_the_rescored_logits(shift, noise):
+    seen = 0
+    for seed in range(40):
+        raw, h, rows = lm_case(seed, shift=shift, noise=noise)
+        before = raw.copy()
+        tok = host_work.greedy_token(raw, h, rows, True, 64)
+        np.testing.assert_array_equal(raw, before)
+        if tok is not None:
+            seen += 1
+            assert tok == slow_token(raw, h, rows, len(raw))
+    assert seen >= 38
+
+
+def test_greedy_token_block_order():
+    """the best logit in every place of a group of 64: the id is the vocabulary's, not the buffer's"""
+    raw, h, rows = lm_case(1, noise=0.0)
+    for at in (5, 16 + 5, 32 + 5, 48 + 5, 8191 - 16, 8191 - 32):
+        v = host_work.unpack_logits(raw, len(raw)).copy()
+        want = int(v.argmax())
+        v[[at, want]] = v[[want, at]]            # the screen's order only chooses the candidates
+        got = host_work.greedy_token(to_blocks(v), h, rows, True, 64)
+        assert got == slow_token(to_blocks(v), h, rows, len(v))
+
+
+@pytest.mark.parametrize("value", [float("nan"), float("inf"), float("-inf"), 3e30, -3e30])
+def test_greedy_token_leaves_odd_logits_to_the_slow_way(value):
+    raw, h, rows = lm_case(2)
+    for at in (0, 4097, 8191):
+        x = raw.copy()
+        x[at] = value
+        assert host_work.greedy_token(x, h, rows, True, 64) is None
+
+
+def test_greedy_token_leaves_ties_and_small_vocabularies_to_the_slow_way():
+    raw, h, rows = lm_case(3)
+    order = np.argsort(raw)
+    tied = raw.copy()
+    tied[order[-70:-60]] = raw[order[-64]]       # ten values at the 64th place
+    assert host_work.greedy_token(tied, h, rows, True, 64) is None
+    assert host_work.greedy_token(raw, torch.zeros_like(h), rows, True, 64) is None    # all exact logits equal
+    assert host_work.greedy_token(raw[:448], h, rows, True, 64) is None                 # fewer than 8 x 64
+    assert host_work.greedy_token(raw[:8190], h, rows, True, 64) is None                # not whole groups
+    assert host_work.greedy_token(raw, h, rows, True, 64) is not None
+
+
+def test_only_the_greedy_pick_goes_by_row(monkeypatch):
+    monkeypatch.delenv("NPU_PICK", raising=False)
+    assert host_work.pick_from_env().by_row
+    monkeypatch.setenv("NPU_PICK", "torch")
+    assert not getattr(host_work.pick_from_env(), "by_row", False)
+
+
 def test_the_pick_switch(monkeypatch):
     monkeypatch.delenv("NPU_PICK", raising=False)
     assert host_work.pick_from_env() is host_work.greedy

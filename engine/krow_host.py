@@ -101,6 +101,7 @@ class LazyRows:
 
     def __init__(self, eng, n):
         self.eng, self.serial, self.hidden, self.done = eng, eng.serial, eng.hidden, [None] * n
+        self.toks = [None] * n
 
     def __len__(self):
         return len(self.done)
@@ -112,6 +113,18 @@ class LazyRows:
                 raise RuntimeError(f"row {i} was not read before a later pass overwrote it")
             self.done[i] = self.eng._logits(i, self.hidden[i])
         return self.done[i]
+
+    def token(self, i):
+        """host_work.greedy(self[i]), without making the logits where that is not needed"""
+        i = range(len(self.done))[i]
+        if self.toks[i] is None:
+            if self.done[i] is None:
+                if self.eng.serial != self.serial:
+                    raise RuntimeError(f"row {i} was not read before a later pass overwrote it")
+                self.toks[i] = self.eng._token(i, self.hidden[i])
+            if self.toks[i] is None:
+                self.toks[i] = host_work.greedy(self[i])
+        return self.toks[i]
 
 
 class RowEngine:
@@ -138,6 +151,7 @@ class RowEngine:
         self.rows = rows_from_env()
         self.serial = 0      # passes started: which one the buffers belong to
         self.passes = []     # (rows of the program, real rows, position, NPU seconds, seconds in all) since the last clear
+        self.raw = np.empty(V, np.float32)   # one row of the LM head's output, out of the NPU's buffer
 
     # ---- one pass ----
     def _write(self, toks, t, k):
@@ -185,6 +199,16 @@ class RowEngine:
         if self.topk:
             rescore(lg, h, self.lm_rows, self.lm_bf16, self.topk)
         return lg
+
+    def _token(self, i, h):
+        """the greedy token of row i of the last pass, or None: then _logits and host_work.greedy have to say"""
+        V = self.V   # the buffer's row is longer by whole groups of 64, which the vocabulary's order leaves at its end
+        if not self.topk or V % 64 or V > self.L.vocab:
+            return None
+        at = self.L.act["LOG"] + i * self.L.vocab
+        self.npu.from_device(3, at, self.L.vocab)
+        np.copyto(self.raw, self.act_f32[at:at + V])   # read the NPU's buffer once
+        return host_work.greedy_token(self.raw, h, self.lm_rows, self.lm_bf16, self.topk)
 
     def _size(self, n, t):
         """the program for n rows at position t: the smallest that holds them, else the largest that fits (then not all rows)"""

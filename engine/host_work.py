@@ -60,6 +60,44 @@ def greedy(lg):
     return i
 
 
+_BLOCK = np.array([0, 2, 1, 3])     # unpack_logits: the 16-row block at place b of a group of 64 is block _BLOCK[b] of the vocabulary
+_HUGE = 1e30
+
+
+def greedy_token(raw, h, lm_rows, bf16, topk):
+    """greedy(the rescored logits) straight from the LM head's output raw (f32, in the NPU's block order, a copy in ordinary
+    memory; not changed), without making the logits: the token, or None where this cannot be sure to give what
+    krow_host.rescore and greedy give (anything not finite or huge, a tie at the topk-th value, all exact logits equal, a small
+    vocabulary); the caller then takes that way.
+    Why it is the same token: the candidates are the same set (the threshold sample, every 16th value, holds the same values in
+    both orders); their exact logits are the same products in the same order; and after rescoring every other logit is at most
+    the lowest exact one, so the first highest logit is the first highest exact one"""
+    n = len(raw)
+    if n % 64 or n < 8 * topk or topk < 1:
+        return None
+    lo, hi = float(raw.min()), float(raw.max())
+    if not (-_HUGE < lo and hi < _HUGE):  # also a NaN
+        return None
+    sample = raw[::16]
+    r = min(len(sample), 2 * (topk // 16) + 8)
+    c = np.flatnonzero(raw >= np.partition(sample, len(sample) - r)[len(sample) - r])
+    if len(c) < topk:
+        return None
+    x = raw[c]
+    best = c[x >= np.partition(x, len(c) - topk)[len(c) - topk]]
+    if len(best) != topk:
+        return None
+    ids = np.sort((best & ~63) | (_BLOCK[(best >> 4) & 3] << 4) | (best & 15))
+    exact = (_rows_f32(np.ascontiguousarray(lm_rows[ids]), bf16) @ h).numpy()
+    j = int(exact.argmax())
+    if not -_HUGE < float(exact.min()) < float(exact[j]) < _HUGE:
+        return None
+    return int(ids[j])
+
+
+greedy.by_row = True   # rows.token(i) of krow_host.LazyRows gives greedy(rows[i]): ngpu.draft asks the rows
+
+
 def _torch_pick(lg):
     if not torch.isfinite(lg).all():
         raise RuntimeError("non-finite logits from the NPU")

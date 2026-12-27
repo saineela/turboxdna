@@ -176,6 +176,52 @@ def test_rows_are_worked_out_when_read(make, plain, monkeypatch):
 
 
 @needs_cl
+def test_row_tokens_are_the_greedy_tokens_and_make_no_logits(make, plain, monkeypatch):
+    import host_work
+    e = make(1, 8)
+    monkeypatch.setattr(e, "rows", "lazy")
+    made = []
+    real = e._logits
+    monkeypatch.setattr(e, "_logits", lambda i, h: (made.append(i), real(i, h))[1])
+    fast = 0
+    for t in (30, 41, 60):
+        e.reset()
+        e.feed(IDS[:t])
+        made.clear()
+        rows = e.step_verify_k(IDS[t], IDS[t + 1:t + 8], t)
+        for i in (3, 0, 7, 3):
+            assert rows.token(i) == host_work.greedy(plain[t + i])
+        fast += 3 - len(made)
+        assert set(made) <= {0, 3, 7}
+        vc.same(rows[1], plain[t + 1], "a row read after its neighbours' tokens")
+        assert rows.token(1) == host_work.greedy(plain[t + 1])
+    assert fast >= 7       # the slow way only for the odd row
+    e.step(IDS[0], 0)
+    with pytest.raises(RuntimeError, match="later pass"):
+        rows.token(2)
+    assert rows.token(3) == host_work.greedy(plain[60 + 3])   # known already
+
+
+@needs_cl
+def test_the_accept_loop_with_row_tokens_gives_plain_tokens(make, plain):
+    import host_work
+    from ngpu.draft import spec_generate_k
+    e = make(1, 8)
+    P, n = 20, 40
+    e.reset()
+    lg = e.feed(IDS[:P])
+    want, t = [host_work.greedy(lg)], P
+    while len(want) < n:
+        want.append(host_work.greedy(e.step(want[-1], t)))
+        t += 1
+    e.reset()
+    st = {}
+    got = spec_generate_k(e.step, e.step_verify_k, e.feed(IDS[:P]), P, n, host_work.greedy, vc.Guesses(IDS[:P], want, ke.VOCAB), 8,
+                          tmax=e.L.tmax, stats=st)
+    assert got == want and st["accepted"] > 0
+
+
+@needs_cl
 def test_a_row_cannot_be_read_after_the_next_pass(make, plain, monkeypatch):
     """the buffer then holds the next pass's logits: an error instead of wrong logits"""
     e = make(1, 8)
