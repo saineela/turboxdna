@@ -18,20 +18,20 @@
   "head_always": false
  },
  "spec_ngram": "2:4",
- "date": "2026-12-27 01:24:11",
+ "date": "2026-12-27 11:12:16",
  "max_new_tokens": 128,
  "npu_power_mode": "Default",
- "tok_s": 63.65,
- "prompt_tok_s": 354.0,
- "apu_watts": 22.0,
- "apu_watts_samples": 16,
- "rapl_pkg_watts": 21.92,
- "cpu_busy_pct": 15.5,
+ "tok_s": 67.52,
+ "prompt_tok_s": 325.7,
+ "apu_watts": 19.73,
+ "apu_watts_samples": 15,
+ "rapl_pkg_watts": 19.89,
+ "cpu_busy_pct": 7.4,
  "repeatable": true,
  "decode_tokens": 635,
- "decode_s": 9.976,
+ "decode_s": 9.405,
  "n_tokens": 640,
- "min_available_gb": 5.33,
+ "min_available_gb": 7.49,
  "tokens": [
   [
    791,
@@ -689,9 +689,9 @@
    "id": "sky",
    "prompt_tokens": 54,
    "new_tokens": 128,
-   "prompt_s": 0.1484,
-   "decode_s": 2.2011,
-   "tok_s": 57.7,
+   "prompt_s": 0.1642,
+   "decode_s": 2.1076,
+   "tok_s": 60.26,
    "prompt_ids": [
     128000,
     128006,
@@ -756,10 +756,11 @@
     "lookup": 1,
     "head": 74,
     "nohead": 0,
-    "head_steps": 221,
+    "head_steps": 212,
     "head_unsent": 0,
-    "extended": 0,
-    "head_s": 0.4826
+    "extended": 42,
+    "resumed": 0,
+    "head_s": 0.3742
    },
    "repeatable": true
   },
@@ -767,9 +768,9 @@
    "id": "bread",
    "prompt_tokens": 55,
    "new_tokens": 128,
-   "prompt_s": 0.1473,
-   "decode_s": 1.8803,
-   "tok_s": 67.54,
+   "prompt_s": 0.161,
+   "decode_s": 1.8043,
+   "tok_s": 70.39,
    "prompt_ids": [
     128000,
     128006,
@@ -835,10 +836,11 @@
     "lookup": 0,
     "head": 63,
     "nohead": 0,
-    "head_steps": 189,
+    "head_steps": 178,
     "head_unsent": 0,
-    "extended": 0,
-    "head_s": 0.4052
+    "extended": 27,
+    "resumed": 0,
+    "head_s": 0.3192
    },
    "repeatable": true
   },
@@ -846,9 +848,9 @@
    "id": "job",
    "prompt_tokens": 53,
    "new_tokens": 128,
-   "prompt_s": 0.1501,
-   "decode_s": 1.8492,
-   "tok_s": 68.68,
+   "prompt_s": 0.1641,
+   "decode_s": 1.7602,
+   "tok_s": 72.15,
    "prompt_ids": [
     128000,
     128006,
@@ -912,10 +914,11 @@
     "lookup": 1,
     "head": 62,
     "nohead": 0,
-    "head_steps": 185,
+    "head_steps": 173,
     "head_unsent": 0,
-    "extended": 0,
-    "head_s": 0.392
+    "extended": 26,
+    "resumed": 0,
+    "head_s": 0.3023
    },
    "repeatable": true
   },
@@ -923,9 +926,9 @@
    "id": "tides",
    "prompt_tokens": 47,
    "new_tokens": 128,
-   "prompt_s": 0.1272,
-   "decode_s": 2.0099,
-   "tok_s": 63.19,
+   "prompt_s": 0.1385,
+   "decode_s": 1.9026,
+   "tok_s": 66.75,
    "prompt_ids": [
     128000,
     128006,
@@ -983,10 +986,11 @@
     "lookup": 1,
     "head": 66,
     "nohead": 1,
-    "head_steps": 195,
+    "head_steps": 175,
     "head_unsent": 0,
-    "extended": 1,
-    "head_s": 0.4144
+    "extended": 34,
+    "resumed": 0,
+    "head_s": 0.31
    },
    "repeatable": true
   },
@@ -994,9 +998,9 @@
    "id": "trip",
    "prompt_tokens": 49,
    "new_tokens": 128,
-   "prompt_s": 0.1559,
-   "decode_s": 2.036,
-   "tok_s": 62.38,
+   "prompt_s": 0.1644,
+   "decode_s": 1.8306,
+   "tok_s": 69.38,
    "prompt_ids": [
     128000,
     128006,
@@ -1050,16 +1054,17 @@
    ],
    "text": "Here's a relaxed three-day itinerary for a first visit to Kyoto:\n\nDay 1: Arrival and Exploration of Gion\n\n* Morning: Arrive in Kyoto and check-in to your hotel.\n* 10:00 AM: Visit the Gion Corner, a historic district famous for its geisha culture.\n* 12:00 PM: Have lunch at a local restaurant in Gion, such as Gion Nanboku or Gion Ichi.\n* 2:00 PM: Explore the Gion district, visiting the famous Gion Corner and the Gion Theater.\n* 6:00 PM: Enjoy a traditional Kyoto",
    "steps": 0,
-   "verifies": 69,
-   "accepted": 58,
+   "verifies": 67,
+   "accepted": 60,
    "drafter": {
-    "lookup": 8,
-    "head": 61,
+    "lookup": 5,
+    "head": 62,
     "nohead": 0,
-    "head_steps": 182,
+    "head_steps": 164,
     "head_unsent": 0,
-    "extended": 0,
-    "head_s": 0.4266
+    "extended": 17,
+    "resumed": 5,
+    "head_s": 0.2809
    },
    "repeatable": true
   }

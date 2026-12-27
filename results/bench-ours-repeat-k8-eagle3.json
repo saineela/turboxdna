@@ -18,20 +18,20 @@
   "head_always": false
  },
  "spec_ngram": "2:4",
- "date": "2026-12-27 01:28:01",
+ "date": "2026-12-27 11:11:37",
  "max_new_tokens": 128,
  "npu_power_mode": "Default",
- "tok_s": 247.46,
- "prompt_tok_s": 348.2,
- "apu_watts": 21.0,
- "apu_watts_samples": 1,
- "rapl_pkg_watts": 17.42,
- "cpu_busy_pct": 35.4,
+ "tok_s": 289.48,
+ "prompt_tok_s": 333.2,
+ "apu_watts": null,
+ "apu_watts_samples": 0,
+ "rapl_pkg_watts": null,
+ "cpu_busy_pct": 7.2,
  "repeatable": true,
  "decode_tokens": 586,
- "decode_s": 2.368,
+ "decode_s": 2.024,
  "n_tokens": 591,
- "min_available_gb": 2.6,
+ "min_available_gb": 7.45,
  "tokens": [
   [
    791,
@@ -640,9 +640,9 @@
    "id": "prose",
    "prompt_tokens": 164,
    "new_tokens": 116,
-   "prompt_s": 0.4703,
-   "decode_s": 0.4617,
-   "tok_s": 249.06,
+   "prompt_s": 0.4917,
+   "decode_s": 0.3791,
+   "tok_s": 303.39,
    "prompt_ids": [
     128000,
     128006,
@@ -820,7 +820,8 @@
     "head_steps": 3,
     "head_unsent": 0,
     "extended": 1,
-    "head_s": 0.0333
+    "resumed": 0,
+    "head_s": 0.0052
    },
    "repeatable": true
   },
@@ -828,9 +829,9 @@
    "id": "code",
    "prompt_tokens": 159,
    "new_tokens": 111,
-   "prompt_s": 0.4466,
-   "decode_s": 0.4951,
-   "tok_s": 222.19,
+   "prompt_s": 0.4681,
+   "decode_s": 0.4353,
+   "tok_s": 252.7,
    "prompt_ids": [
     128000,
     128006,
@@ -1002,8 +1003,9 @@
     "nohead": 0,
     "head_steps": 6,
     "head_unsent": 0,
-    "extended": 1,
-    "head_s": 0.0385
+    "extended": 2,
+    "resumed": 0,
+    "head_s": 0.0147
    },
    "repeatable": true
   },
@@ -1011,9 +1013,9 @@
    "id": "list",
    "prompt_tokens": 197,
    "new_tokens": 128,
-   "prompt_s": 0.567,
-   "decode_s": 0.5054,
-   "tok_s": 251.29,
+   "prompt_s": 0.5844,
+   "decode_s": 0.432,
+   "tok_s": 294.01,
    "prompt_ids": [
     128000,
     128006,
@@ -1223,8 +1225,9 @@
     "nohead": 0,
     "head_steps": 3,
     "head_unsent": 0,
-    "extended": 0,
-    "head_s": 0.036
+    "extended": 1,
+    "resumed": 0,
+    "head_s": 0.0083
    },
    "repeatable": true
   },
@@ -1232,9 +1235,9 @@
    "id": "email",
    "prompt_tokens": 156,
    "new_tokens": 108,
-   "prompt_s": 0.453,
-   "decode_s": 0.4061,
-   "tok_s": 263.51,
+   "prompt_s": 0.4672,
+   "decode_s": 0.3494,
+   "tok_s": 306.28,
    "prompt_ids": [
     128000,
     128006,
@@ -1404,7 +1407,8 @@
     "head_steps": 3,
     "head_unsent": 0,
     "extended": 1,
-    "head_s": 0.0293
+    "resumed": 0,
+    "head_s": 0.0049
    },
    "repeatable": true
   },
@@ -1412,9 +1416,9 @@
    "id": "config",
    "prompt_tokens": 180,
    "new_tokens": 128,
-   "prompt_s": 0.5216,
-   "decode_s": 0.4998,
-   "tok_s": 254.09,
+   "prompt_s": 0.5575,
+   "decode_s": 0.4285,
+   "tok_s": 296.35,
    "prompt_ids": [
     128000,
     128006,
@@ -1608,7 +1612,8 @@
     "head_steps": 3,
     "head_unsent": 0,
     "extended": 0,
-    "head_s": 0.0337
+    "resumed": 0,
+    "head_s": 0.005
    },
    "repeatable": true
   }
