@@ -55,7 +55,7 @@ def spec_generate_k(step, verify_k, lg, t, n, pick, lookup, k, eos=(), tmax=None
         if len(rows) != len(drafts) + 1:
             raise ValueError(f"verify_k returned {len(rows)} rows for {len(drafts)} guesses")
         st["verifies"] += 1
-        tok, used = pick(rows[0]), 0
+        tok, used = _pick(pick, rows, 0), 0
         # a guess is kept when it is the token picked from the row before it
         while used < len(drafts) and tok == drafts[used]:
             st["accepted"] += 1
@@ -66,10 +66,17 @@ def spec_generate_k(step, verify_k, lg, t, n, pick, lookup, k, eos=(), tmax=None
                 return out
             lookup.push(tok)
             used += 1
-            tok = pick(rows[used])
+            tok = _pick(pick, rows, used)
         if hidden is not None:
             lookup.observe(t, hidden()[:used + 1])
         t += used + 1  # later slots hold rejected guesses; the next pass overwrites them
+
+
+def _pick(pick, rows, i):
+    """pick(rows[i]). A pick marked by_row (the engine's greedy one) is the token that rows.token(i) gives, where the rows have
+    that: the k-row engine's rows then need not make the logits"""
+    token = getattr(rows, "token", None) if getattr(pick, "by_row", False) else None
+    return pick(rows[i]) if token is None else token(i)
 
 
 def copy_from(seq, at, n):
@@ -101,8 +108,12 @@ class HeadDrafter(LookupK):
 
       least or more tokens of the history's end occurred before: copy what followed (the head is not run)
       else, if the head is in use: `keep` guesses of the head at most. It stops earlier once the product of its probabilities
-        is below c_min. If its guesses plus the history end in `ext` or more tokens that occurred before, copying continues them.
-        A first guess with probability below p_min is not sent at all.
+        is below c_min, or (pay) below what one more guess must bring in to pay for its time: a head step's seconds x the tokens
+        per second of all passes, both as measured so far. If its guesses plus the history end in `ext` or more
+        tokens that occurred before, copying continues them: the 8-row program works out every row anyway, so a row left
+        without a guess is lost and even a weak guess is free. A first guess with probability below p_min is not sent at all.
+        After a copied guess that was wrong (an edit: the text replaced one token of what it repeats), the head's first guess
+        decides: if it is the token behind the replaced one, copying goes on from there and the head stops.
       else: today's lookup rule (2 or more tokens).
 
     adaptive: the head must earn its time. Passes with the head are timed (tokens and seconds, moving means over `memory` passes),
@@ -110,18 +121,23 @@ class HeadDrafter(LookupK):
     `slack` x those of plain passes. It is then tried again for `burst` passes after `probe` occasions, and after twice as many each
     time it fails again (512 at most); a new text tries at once. A plain pass is made on purpose only if none has been timed yet,
     and again after `refresh` occasions. The timing lives as long as the object, start() begins a new text.
-    head: reset(prompt), push(tok), observe(t, rows), ready(), draft(n, stop) -> (tokens, probabilities); None: lookup only."""
+    head: reset(prompt), push(tok), observe(t, rows), ready(), draft(n, stop) -> (tokens, probabilities), where stop(i,
+    probabilities, tokens) is asked after every guess; None: lookup only."""
 
-    def __init__(self, head, prompt=(), least=3, keep=3, ext=4, c_min=0.0, p_min=0.0, adaptive=True, probe=32, warm=8, burst=4,
-                 slack=0.95, memory=32, refresh=256, max_n=8, clock=time.perf_counter):
+    def __init__(self, head, prompt=(), least=3, keep=3, ext=1, c_min=0.0, p_min=0.0, adaptive=True, probe=32, warm=8, burst=4,
+                 slack=0.95, memory=32, refresh=256, max_n=8, clock=time.perf_counter, pay=True):
+        if ext < 1:
+            raise ValueError(f"ext must be at least 1, got {ext}")
         self.head, self.least, self.keep, self.ext, self.c_min, self.p_min = head, least, keep, ext, c_min, p_min
+        self.pay, self._floor = pay, 0.0
         self.adaptive, self.probe, self.warm, self.burst, self.slack = adaptive, probe, warm, burst, slack
         self.memory, self.refresh, self.clock = memory, refresh, clock
         self.arms = {"head": _Arm(memory), "plain": _Arm(8)}
+        self.all = _Arm(4 * memory)      # every pass, however it was drafted
         self.turn = self.plain_at = self.retry = 0
         self.on, self.gap, self.need = True, probe, warm
-        self.counts = dict(lookup=0, head=0, nohead=0, head_steps=0, head_unsent=0, extended=0)
-        super().__init__((), max_n, 2)
+        self.counts = dict(lookup=0, head=0, nohead=0, head_steps=0, head_unsent=0, extended=0, resumed=0)
+        super().__init__((), max_n, 1)
         self.start(prompt)
 
     def start(self, prompt):
@@ -130,6 +146,8 @@ class HeadDrafter(LookupK):
         self.reset(prompt)
         self.head = head
         self._open = None      # (kind, start time, history length) of the pass being timed
+        self._last = None      # (history length, guesses, the history index each was copied from or None) of the last draft
+        self._res, self._took = None, False
         if not self.on:
             self.retry, self.gap = self.turn, self.probe
         if head is not None:
@@ -144,13 +162,13 @@ class HeadDrafter(LookupK):
         if self.head is not None:
             self.head.observe(t, rows)
 
-    def match(self, tail=()):
-        """the longest end of history + tail (max_n .. 2 tokens) that occurred in the history before: (its length, the index
+    def match(self, tail=(), least=2):
+        """the longest end of history + tail (max_n .. least tokens) that occurred in the history before: (its length, the index
         in history + tail of the token that followed its latest occurrence); (0, 0) if none"""
         h = self.hist
         L = len(h) + len(tail)
         end = (h[-self.max_n:] + list(tail))[-self.max_n:] if tail else h[-self.max_n:]
-        for m in range(min(self.max_n, L - 1), 1, -1):
+        for m in range(min(self.max_n, L - 1), least - 1, -1):
             e = self.idx[m].get(tuple(end[len(end) - m:]))
             if e is not None:
                 return m, e
@@ -178,11 +196,33 @@ class HeadDrafter(LookupK):
             self.arms["head"] = _Arm(self.memory)
         return self.on
 
-    def _stop(self, i, ps):
+    def _behind(self):
+        """the history index where copying may go on, or None. The last pass's guess number `used` was copied from the history
+        and was wrong: if the text only replaced that one token, it goes on behind it"""
+        if self._last is None:
+            return None
+        length, d, src = self._last
+        used = len(self.hist) - length - 1
+        if 0 <= used < len(d) and src[used] is not None and src[used] < length + used:
+            return src[used] + 1
+        return None
+
+    def _stop(self, i, ps, toks=None):
+        if i == 0 and toks and self._res is not None and self.hist[self._res] == toks[0]:
+            self._took = True
+            return True
         c = 1.0
         for p in ps:
             c *= p
-        return c < self.c_min
+        return c < self.c_min or c < self._floor
+
+    def _pays(self):
+        """the least product of probabilities at which one more guess is worth a head step: the step's seconds x tokens per
+        second. 0 until both have been measured"""
+        steps, seconds = getattr(self.head, "steps", 0), getattr(self.head, "seconds", 0.0)
+        if not self.pay or self.all.n < 4 * self.warm or steps < 8 * self.warm:
+            return 0.0
+        return min(1.0, seconds / steps * self.all.rate())
 
     def draft_k(self, n):
         now = self.clock()
@@ -190,29 +230,40 @@ class HeadDrafter(LookupK):
             kind, t0, length = self._open
             if kind in self.arms:
                 self.arms[kind].add(len(self.hist) - length, now - t0)
+            self.all.add(len(self.hist) - length, now - t0)
         m, at = self.match()
-        use = None
+        use, src = None, None     # src: the index in history + guesses that the guesses were copied from, from the first copied one on
+        self._res, self._took = self._behind(), False
         if n < 1:
             kind, d = "none", []
         elif m >= self.least:
-            kind, d = "lookup", copy_from(self.hist, at, n)
+            kind, d, src = "lookup", copy_from(self.hist, at, n), (0, at)
         else:
             use = self._use_head()
             if use:
                 kind = "head"
+                self._floor = self._pays()
                 d, ps = self.head.draft(min(self.keep, n), self._stop)
                 d = list(d)
                 self.counts["head_steps"] += len(d)
                 if ps and ps[0] < self.p_min:
                     d = []
                     self.counts["head_unsent"] += 1
+                elif self._took:
+                    d, src = copy_from(self.hist, self._res, n), (0, self._res)
+                    self.counts["resumed"] += 1
                 elif d and len(d) < n:
-                    m2, at2 = self.match(d)
+                    m2, at2 = self.match(d, self.ext)
                     if m2 >= self.ext:
+                        src = (len(d), at2)
                         d += copy_from(self.hist + d, at2, n - len(d))
                         self.counts["extended"] += 1
+            elif m >= 2 and use is not None:
+                kind, d, src = "nohead", copy_from(self.hist, at, n), (0, at)
             else:
-                kind, d = "nohead", (copy_from(self.hist, at, n) if m >= 2 and use is not None else [])
+                kind, d = "nohead", []
+        first, at = src if src else (len(d), 0)
+        self._last = (len(self.hist), d, [None if i < first else at + i - first for i in range(len(d))]) if d else None
         if kind in self.counts:
             self.counts[kind] += 1
         # a pass without guesses is a plain pass, whatever led to it; with the head's time in it, it counts for the head

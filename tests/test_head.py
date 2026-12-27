@@ -214,7 +214,7 @@ def test_draft_is_repeatable_and_stop_cuts_it(weights, emb):
     again = h.draft(6)
     assert again[0] == full[0] and np.allclose(again[1], full[1], rtol=1e-3)
     seen = []
-    cut = h.draft(6, stop=lambda i, ps: seen.append((i, list(ps))) or i == 2)
+    cut = h.draft(6, stop=lambda i, ps, toks: seen.append((i, list(ps))) or i == 2)
     assert cut[0] == full[0][:3] and [i for i, _ in seen] == [0, 1, 2] and np.allclose(seen[-1][1], cut[1])
     assert h.steps == 6 + 6 + 3 and h.calls == 3
 

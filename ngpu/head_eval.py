@@ -155,7 +155,7 @@ class TableHead:
         for j in range(min(n, self.r["tok"].shape[1])):
             out.append(int(self.r["tok"][i][j]))
             ps.append(float(self.r["p"][i][j]))
-            if stop is not None and stop(j, ps):
+            if stop is not None and stop(j, ps, out):
                 break
         fixed, step, row = self.cost
         dt = (fixed + step * len(out) + row * (a - 1 - self.made)) / 1e3

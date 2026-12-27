@@ -176,6 +176,23 @@ void sign_chunk(void* p, int ci) {
     }
 }
 
+// e^x for x <= 0, about 1e-7 relative: the attention's softmax, whose scores have their maximum taken off
+static inline __m512 exp_neg(__m512 x) {
+    x = _mm512_max_ps(x, _mm512_set1_ps(-87.0f));
+    const __m512 n = _mm512_roundscale_ps(_mm512_mul_ps(x, _mm512_set1_ps(1.44269504f)), _MM_FROUND_TO_NEAREST_INT | _MM_FROUND_NO_EXC);
+    __m512 r = _mm512_fnmadd_ps(n, _mm512_set1_ps(0.693359375f), x);
+    r = _mm512_fnmadd_ps(n, _mm512_set1_ps(-2.12194440e-4f), r);
+    __m512 p = _mm512_set1_ps(1.0f / 720);
+    p = _mm512_fmadd_ps(p, r, _mm512_set1_ps(1.0f / 120));
+    p = _mm512_fmadd_ps(p, r, _mm512_set1_ps(1.0f / 24));
+    p = _mm512_fmadd_ps(p, r, _mm512_set1_ps(1.0f / 6));
+    p = _mm512_fmadd_ps(p, r, _mm512_set1_ps(0.5f));
+    p = _mm512_fmadd_ps(p, r, _mm512_set1_ps(1.0f));
+    p = _mm512_fmadd_ps(p, r, _mm512_set1_ps(1.0f));
+    return _mm512_scalef_ps(p, n);
+}
+
+thread_local std::vector<float> t_score;
 thread_local std::vector<int16_t> t_act;
 thread_local std::vector<float> t_corr;
 
@@ -234,6 +251,52 @@ API int hk_mv4(const uint8_t* nib, const float* scale, int rows, int cols, const
     Job j{nib, scale, rows, cols, B, t_act.data(), t_corr.data(), inv, y, 0};
     j.per = rows >= 4096 ? 128 : 64;
     pool.run(rows_chunk, &j, (rows + j.per - 1) / j.per);
+    return 0;
+}
+
+// One query row of attention over a cache, for every head: out[h] = softmax(q[h] . K[h / rep][j] / 8) V[h / rep][j], j = lo .. lo + n - 1.
+// q, out [nkv * rep][64]; K, V [nkv][cap][64]. One thread: about a million products at 500 positions
+API int hk_attn(const float* q, const float* K, const float* V, int nkv, int rep, int cap, int lo, int n, float* out) {
+    if (n < 1 || lo < 0 || lo + n > cap) return 1;
+    t_score.resize((size_t)n + 16);
+    float* s = t_score.data();
+    for (int h = 0; h < nkv * rep; h++) {
+        const float* k = K + ((size_t)(h / rep) * cap + lo) * 64;
+        const float* v = V + ((size_t)(h / rep) * cap + lo) * 64;
+        const float* x = q + (size_t)h * 64;
+        const __m512 q0 = _mm512_loadu_ps(x), q1 = _mm512_loadu_ps(x + 16), q2 = _mm512_loadu_ps(x + 32), q3 = _mm512_loadu_ps(x + 48);
+        float top = -INFINITY;
+        for (int j = 0; j < n; j++) {
+            const float* r = k + (size_t)j * 64;
+            const __m512 a = _mm512_fmadd_ps(q1, _mm512_loadu_ps(r + 16), _mm512_mul_ps(q0, _mm512_loadu_ps(r)));
+            const __m512 b = _mm512_fmadd_ps(q3, _mm512_loadu_ps(r + 48), _mm512_mul_ps(q2, _mm512_loadu_ps(r + 32)));
+            s[j] = _mm512_reduce_add_ps(_mm512_add_ps(a, b)) * 0.125f;
+            if (s[j] > top) top = s[j];
+        }
+        if (!std::isfinite(top)) return 2;
+        for (int j = n; j < n + 16; j++) s[j] = -INFINITY;           // the padding weighs nothing
+        float sum = 0;
+        for (int j = 0; j < n; j += 16) {
+            const __m512 e = exp_neg(_mm512_sub_ps(_mm512_loadu_ps(s + j), _mm512_set1_ps(top)));
+            _mm512_storeu_ps(s + j, e);
+            sum += _mm512_reduce_add_ps(e);
+        }
+        __m512 a0 = _mm512_setzero_ps(), a1 = a0, a2 = a0, a3 = a0;
+        for (int j = 0; j < n; j++) {
+            const float* r = v + (size_t)j * 64;
+            const __m512 w = _mm512_set1_ps(s[j]);
+            a0 = _mm512_fmadd_ps(w, _mm512_loadu_ps(r), a0);
+            a1 = _mm512_fmadd_ps(w, _mm512_loadu_ps(r + 16), a1);
+            a2 = _mm512_fmadd_ps(w, _mm512_loadu_ps(r + 32), a2);
+            a3 = _mm512_fmadd_ps(w, _mm512_loadu_ps(r + 48), a3);
+        }
+        const __m512 inv = _mm512_set1_ps(1.0f / sum);
+        float* o = out + (size_t)h * 64;
+        _mm512_storeu_ps(o, _mm512_mul_ps(a0, inv));
+        _mm512_storeu_ps(o + 16, _mm512_mul_ps(a1, inv));
+        _mm512_storeu_ps(o + 32, _mm512_mul_ps(a2, inv));
+        _mm512_storeu_ps(o + 48, _mm512_mul_ps(a3, inv));
+    }
     return 0;
 }
 

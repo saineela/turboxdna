@@ -16,6 +16,7 @@ states arrive: while lookup drafts, the head costs a copy of 8 KB per token.
 Without a compiler or without AVX-512 the same arithmetic runs in numpy (slow; the tests use it too).
 """
 import ctypes
+import functools
 import hashlib
 import json
 import os
@@ -165,6 +166,7 @@ class Kernel:
                                             ctypes.c_int, ctypes.c_void_p]
                 self.lib.hk_sign.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int, ctypes.c_int, ctypes.c_void_p,
                                              ctypes.c_void_p]
+                self.lib.hk_attn.argtypes = [ctypes.c_void_p] * 3 + [ctypes.c_int] * 5 + [ctypes.c_void_p]
                 self.lib.hk_threads(int(threads))
         if kind == "avx512" and self.lib is None:
             raise RuntimeError("the AVX-512 head kernel could not be built or loaded")
@@ -184,6 +186,16 @@ class Kernel:
                 raise ValueError(f"hk_mv4 refused a matrix with {M.cols} columns")
         return y
 
+
+    def attend(self, q, K, V, lo, n):
+        """one position's attention: q [heads, HD], K and V [kv heads, cap, HD] (C order, f32), over cache rows lo .. lo + n - 1
+        -> [heads, HD]"""
+        q = np.ascontiguousarray(q, np.float32)
+        out = np.empty_like(q)
+        if self.lib.hk_attn(q.ctypes.data, K.ctypes.data, V.ctypes.data, K.shape[0], q.shape[0] // K.shape[0], K.shape[1], lo, n,
+                            out.ctypes.data):
+            raise ValueError("hk_attn refused the cache rows")
+        return out
 
     def sign(self, bits, rowscale, x):
         """the 1-bit screen: x [cols] f32 -> [rows] f32, rowscale x (sum of x where the weight is positive - sum where not)"""
@@ -205,15 +217,28 @@ def rope_freq():
 INV = rope_freq()
 
 
+@functools.lru_cache(maxsize=64)
+def _turn(pos):
+    """cosines and sines [1, 1, HD] of one position: a step asks twice for the same one"""
+    a = np.asarray([pos], np.float32)[:, None] * INV
+    return np.tile(np.cos(a), 2)[:, None], np.tile(np.sin(a), 2)[:, None]
+
+
 def rope(x, pos):
     """x [n, heads, HD], pos [n]"""
-    a = np.asarray(pos, np.float32)[:, None] * INV   # f32 angles, as the head was trained with
-    c, s = np.tile(np.cos(a), 2)[:, None], np.tile(np.sin(a), 2)[:, None]
+    if len(pos) == 1:
+        c, s = _turn(int(pos[0]))
+    else:
+        a = np.asarray(pos, np.float32)[:, None] * INV   # f32 angles, as the head was trained with
+        c, s = np.tile(np.cos(a), 2)[:, None], np.tile(np.sin(a), 2)[:, None]
     h = HD // 2
     return x * c + np.concatenate([-x[..., h:], x[..., :h]], -1) * s
 
 
 def rms(x, w):
+    if len(x) == 1:   # a step's row: two operations instead of six
+        v = x[0]
+        return x * (w * np.float32(1.0 / np.sqrt(float(np.dot(v, v)) / len(v) + EPS)))
     return x * (1.0 / np.sqrt((x * x).mean(-1, keepdims=True) + EPS)) * w
 
 
@@ -355,11 +380,13 @@ class Eagle3Head:
         k, v, q = kvq[:512].reshape(1, NKV, HD), kvq[512:1024].reshape(NKV, HD), kvq[1024:].reshape(1, NH, HD)
         self.K[:, pos] = rope(k, [pos])[0]
         self.V[:, pos] = v
-        q = rope(q, [pos])[0].reshape(NKV, NH // NKV, HD)
-        # torch's attention: its softmax is twice as fast as numpy's exp over 32 heads x some hundred positions
+        q = rope(q, [pos])[0]
         lo = max(self.lo, pos + 1 - self.window) if self.window else self.lo
-        a = F.scaled_dot_product_attention(torch.from_numpy(q), torch.from_numpy(self.K[:, lo:pos + 1]),
-                                           torch.from_numpy(self.V[:, lo:pos + 1])).numpy().reshape(1, D)
+        if self.k.lib is not None:
+            a = self.k.attend(q, self.K, self.V, lo, pos + 1 - lo).reshape(1, D)
+        else:   # torch's attention: its softmax is twice as fast as numpy's exp over 32 heads x some hundred positions
+            a = F.scaled_dot_product_attention(torch.from_numpy(q.reshape(NKV, NH // NKV, HD)), torch.from_numpy(self.K[:, lo:pos + 1]),
+                                               torch.from_numpy(self.V[:, lo:pos + 1])).numpy().reshape(1, D)
         x = x + self.k.mv(self.m["o"], a)
         gu = self.k.mv(self.m["gu"], rms(x, self.n_post))[0]
         return x + self.k.mv(self.m["down"], (silu(gu[:2 * D]) * gu[2 * D:])[None])
@@ -382,8 +409,8 @@ class Eagle3Head:
         return len(self.toks) >= 2 and self.nh >= len(self.toks) - 1
 
     def draft(self, n, stop=None):
-        """up to n guesses for the tokens after the last pushed one: (tokens, probabilities). stop(i, p): called after guess i
-        (from 0) with the list of probabilities so far; True ends the draft there. [] if hidden states are missing"""
+        """up to n guesses for the tokens after the last pushed one: (tokens, probabilities). stop(i, p, tokens): called after
+        guess i (from 0) with the probabilities and guesses so far; True ends the draft there. [] if hidden states are missing"""
         if n < 1 or not self.ready():
             return [], []
         t0 = time.perf_counter()
@@ -397,7 +424,7 @@ class Eagle3Head:
             out.append(tok)
             ps.append(p)
             self.steps += 1
-            if i == n - 1 or (stop is not None and stop(i, ps)):
+            if i == n - 1 or (stop is not None and stop(i, ps, out)):
                 break
             x = self._step(x, tok, a + i)            # a guessed row, above nkv: overwritten by the next draft
         self.calls += 1

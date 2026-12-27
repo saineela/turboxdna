@@ -220,7 +220,7 @@ class FakeHead:
             ps.append(self.probs[i])
             if self.clock:
                 self.clock.t += self.cost
-            if stop is not None and stop(i, ps):
+            if stop is not None and stop(i, ps, out):
                 break
         self.calls.append(len(out))
         return out, ps
@@ -351,3 +351,108 @@ def test_copy_reads_into_itself():
 def test_without_a_head_it_is_lookup():
     out, _, st, d = run_head(None, 4, ANSWER)
     assert out == ANSWER and st["accepted"] > 0 and d.counts["head"] == 0
+
+
+def test_one_known_token_is_enough_to_fill_the_rows():
+    """the head's guesses are continued after a single token that occurred before: rows without a guess would be lost"""
+    answer = [50, 51, 52, 53, 60, 61, 62, 52, 70, 71]
+    head = FakeHead(answer, good=1)
+    d = HeadDrafter(head, PROMPT, adaptive=False, keep=1)
+    d.observe(0, [(i, t) for i, t in enumerate(PROMPT)])
+    for t in answer[:7]:
+        d.push(t)                               # .. 52 53 60 61 62; the head will guess 52
+    head.seen = len(PROMPT) + 6
+    assert d.draft_k(7) == [52, 53, 60, 61, 62, 52, 53]    # 52 occurred once: what followed it is copied, and read on into itself
+    assert d.counts["extended"] == 1
+    strict = HeadDrafter(FakeHead(answer, good=1), PROMPT, adaptive=False, keep=1, ext=4)
+    strict.observe(0, [(i, t) for i, t in enumerate(PROMPT)])
+    for t in answer[:7]:
+        strict.push(t)
+    strict.head.seen = len(PROMPT) + 6
+    assert strict.draft_k(7) == [52]
+    with pytest.raises(ValueError, match="ext"):
+        HeadDrafter(None, PROMPT, ext=0)
+
+
+def test_lookup_alone_still_needs_two_tokens():
+    d = HeadDrafter(None, [1, 2, 3, 4, 9, 2])
+    assert d.match() == (0, 0) and d.match(least=1) == (1, 2)
+    assert d.draft_k(3) == []
+
+
+class CostlyHead(FakeHead):
+    """counts its steps and seconds as ngpu.head.Eagle3Head does"""
+    steps, seconds = 0, 0.0
+
+    def draft(self, n, stop=None):
+        out, ps = super().draft(n, stop)
+        self.steps += len(out)
+        self.seconds += self.cost * len(out)
+        return out, ps
+
+
+@pytest.mark.parametrize("cost,most", [(0.0005, 3), (0.006, 2)])
+def test_a_guess_must_pay_for_its_step(cost, most):
+    """probabilities 0.9, 0.2, 0.9: after two guesses the product is 0.18. At 2 tokens in 30 to 46 ms a step of 0.5 ms pays from
+    0.03 on, so the third guess is made; one of 6 ms pays from 0.26 on, so it is not"""
+    answer, clock = list(range(1000, 1400)), Clock()
+    head = CostlyHead(answer, 1, probs=(0.9, 0.2, 0.9) + (0.9,) * 5, cost=cost, clock=clock)
+    eng, d = TimedEngine(answer, clock), HeadDrafter(head, PROMPT, clock=clock, adaptive=False)
+    d.observe(0, [(i, t) for i, t in enumerate(PROMPT)])
+    out = spec_generate_k(eng.step, eng.verify_k, eng.first, len(PROMPT), 400, lambda lg: lg, d, 8, hidden=lambda: eng.hidden)
+    assert out == answer
+    late = head.calls[len(head.calls) // 2:-2]
+    assert set(late) == {most}
+    off = HeadDrafter(CostlyHead(answer, 1, cost=0.006, clock=Clock()), PROMPT, pay=False)
+    assert off._pays() == 0.0
+
+
+def test_copying_goes_on_behind_a_replaced_token():
+    """an edit: the answer repeats the prompt's text with one token replaced. The copy is wrong there; when the head's first guess
+    is the token behind the replaced one, the rest is copied from there and the head makes no second guess"""
+    old = [20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31]
+    prompt = [1, 2, 3] + old
+    answer = [20, 21, 22, 23, 77, 25, 26, 27, 28, 29, 30, 31]       # 24 became 77
+    seq = prompt + answer
+
+    class Head(FakeHead):
+        def __init__(self):
+            self.seq, self.good, self.probs, self.cost, self.clock, self.calls = seq, None, (0.9,) * 8, 0.0, None, []
+
+    head = Head()
+    d = HeadDrafter(head, prompt, adaptive=False)
+    for t in answer[:3]:
+        d.push(t)                                   # .. 20 21 22: three tokens that occurred before
+    assert d.draft_k(7) == [23, 24, 25, 26, 27, 28, 29] and d.counts["lookup"] == 1
+    d.push(23)
+    d.push(77)                                      # the pass kept 23 and gave 77 instead of 24
+    head.toks, head.seen = list(d.hist), len(d.hist) - 1
+    assert d.draft_k(7) == [25, 26, 27, 28, 29, 30, 31]
+    assert head.calls == [1] and d.counts["resumed"] == 1 and d.counts["head"] == 1
+    for t in (25, 26, 27, 28, 29, 30, 31, 99):
+        d.push(t)                                   # all seven were right: nothing to go on from
+    assert d._behind() is None
+
+
+def test_no_resuming_when_the_head_disagrees_or_the_guess_was_the_heads_own():
+    prompt = [1, 2, 3, 20, 21, 22, 23, 24, 25, 26, 27, 28]
+    answer = [20, 21, 22, 23, 77, 90, 91, 92, 93, 94, 95, 96]       # after 77 the text is new
+    seq = prompt + answer
+
+    class Head(FakeHead):
+        def __init__(self):
+            self.seq, self.good, self.probs, self.cost, self.clock, self.calls = seq, None, (0.9,) * 8, 0.0, None, []
+
+    head = Head()
+    d = HeadDrafter(head, prompt, adaptive=False)
+    for t in answer[:3]:
+        d.push(t)
+    d.draft_k(7)
+    d.push(23)
+    d.push(77)
+    head.toks, head.seen = list(d.hist), len(d.hist) - 1
+    assert d._behind() == prompt.index(25)
+    assert d.draft_k(7)[:3] == [90, 91, 92] and head.calls == [3] and d.counts["resumed"] == 0
+    d.push(90)
+    d.push(55)                                      # the head's own guess 91 was wrong: it was not copied from anywhere
+    assert d._behind() is None
