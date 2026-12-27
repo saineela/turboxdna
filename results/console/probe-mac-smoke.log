@@ -1,0 +1,5 @@
+BUILT mac: static check ok, at most 1 transfer(s) pending per channel
+NPU power mode: Default
+BUILT mac: static check ok, at most 1 transfer(s) pending per channel
+RUN 1: w4 case 0, 1 repeats
+SMOKE OK: one run completed in 0.208 ms, data exact

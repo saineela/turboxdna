@@ -1,0 +1,60 @@
+BUILT c5s6w4: 6 streams, static check ok, at most 1 transfer(s) pending per channel
+NPU power mode: Default
+BUILT c5s6w4: 6 streams, static check ok, at most 1 transfer(s) pending per channel
+-----------------------------
+[0065:00:01.1] : NPU Phoenix
+-----------------------------
+AIE Partitions
+  Total Memory Usage: 212 MB
+  Partition Index   : 0
+    Columns: [1, 2, 3, 4]
+    HW Contexts:
+      |PID                 |Ctx ID     |Submissions |Migrations  |Err  |Priority |
+      |Process Name        |Status     |Completions |Suspensions |     |GOPS     |
+      |Memory Usage        |Instr BO   |            |            |     |FPS      |
+      |                    |           |            |            |     |Latency  |
+      |====================|===========|============|============|=====|=========|
+      |27080               |48         |0           |0           |0    |High     |
+      |python.exe          |Active     |0           |0           |     |N/A      |
+      |212 MB              |N/A        |            |            |     |N/A      |
+      |                    |           |            |            |     |N/A      |
+      |--------------------|-----------|------------|------------|-----|---------|
+RUN 1: c5s6w4 M=1, warm-up
+RUN 2: c5s6w4 M=1, timing 1/7
+RUN 3: c5s6w4 M=1, timing 2/7
+RUN 4: c5s6w4 M=1, timing 3/7
+RUN 5: c5s6w4 M=1, timing 4/7
+RUN 6: c5s6w4 M=1, timing 5/7
+RUN 7: c5s6w4 M=1, timing 6/7
+RUN 8: c5s6w4 M=1, timing 7/7
+  c5s6w4   19.5 MB: min 0.772 ms, median 0.800 ms, 25.23 GB/s
+RUN 9: c5s6w4 M=2, warm-up
+RUN 10: c5s6w4 M=2, timing 1/7
+RUN 11: c5s6w4 M=2, timing 2/7
+RUN 12: c5s6w4 M=2, timing 3/7
+RUN 13: c5s6w4 M=2, timing 4/7
+RUN 14: c5s6w4 M=2, timing 5/7
+RUN 15: c5s6w4 M=2, timing 6/7
+RUN 16: c5s6w4 M=2, timing 7/7
+  c5s6w4   38.9 MB: min 1.395 ms, median 1.407 ms, 27.90 GB/s
+RUN 17: c5s6w4 M=4, warm-up
+RUN 18: c5s6w4 M=4, timing 1/7
+RUN 19: c5s6w4 M=4, timing 2/7
+RUN 20: c5s6w4 M=4, timing 3/7
+RUN 21: c5s6w4 M=4, timing 4/7
+RUN 22: c5s6w4 M=4, timing 5/7
+RUN 23: c5s6w4 M=4, timing 6/7
+RUN 24: c5s6w4 M=4, timing 7/7
+  c5s6w4   77.9 MB: min 2.503 ms, median 2.575 ms, 31.11 GB/s
+RUN 25: c5s6w4 M=8, warm-up
+RUN 26: c5s6w4 M=8, timing 1/7
+RUN 27: c5s6w4 M=8, timing 2/7
+RUN 28: c5s6w4 M=8, timing 3/7
+RUN 29: c5s6w4 M=8, timing 4/7
+RUN 30: c5s6w4 M=8, timing 5/7
+RUN 31: c5s6w4 M=8, timing 6/7
+RUN 32: c5s6w4 M=8, timing 7/7
+  c5s6w4  155.7 MB: min 4.954 ms, median 5.066 ms, 31.43 GB/s
+RESULT read c5s6w4: 32.69 GB/s total, 5.45 per stream, fixed cost 0.173 ms per call, data exact
+wrote results\probe-read-c5s6w4.json
+done c5s6w4

@@ -1,0 +1,68 @@
+BUILT base: 64 streams checked, at most 3 transfers pending per channel
+compiled base
+BUILT nomath: 64 streams checked, at most 3 transfers pending per channel, transfers identical to the unpatched design
+compiled nomath
+BUILT mac2: 64 streams checked, at most 3 transfers pending per channel, transfers identical to the unpatched design
+compiled mac2
+BUILT tile2: 64 streams checked, at most 3 transfers pending per channel, transfers identical to the unpatched design
+compiled tile2
+NPU power mode: Default
+BUILT base: 64 streams checked, at most 3 transfers pending per channel
+RUN: decode base, the engine's two start-up runs: 'compiled + first token' below ends the first, 'engine ready' the second
+model llama-3.2-1b-instruct: llama: hidden 2048, MLP 8192, 16 layers (0 conv, 16 full, 0 sliding), heads 32/8 x 64, vocab 128256, tied embeddings
+plan: {"lanes_qkvg": [6, 6, 6, 6, 6, 6, 6, 6], "lanes_out": [4, 4, 4, 4, 4, 4, 4, 4], "lanes_w13": [32, 32, 32, 32, 32, 32, 32, 32], "lanes_w2": [4, 4, 4, 4, 4, 4, 4, 4], "lanes_lm": [252, 252, 252, 252, 252, 252, 252, 252], "kv_splits": 1, "q_heads_per_core": 2, "vocab_padded": 129024, "weights_GiB": 0.59, "state_MiB": 128.0, "core_xl": 8192, "core_scr": 1088, "batch": 1, "res32": 1, "core_data_bytes": 46848, "w4": 1, "w4_mats": ["qkv", "o", "w13", "w2", "lm"], "w4_all": 1, "lm_topk": 64}
+NPU programs compiled (or found in the compile cache) before packing: 0.1s, available 6.51 GB
+pack cache: llama-3.2-1b-instruct-w4-rtn_v1-90b388ba466d236f.npk (0.59 GB, recipe rtn_v1) read in 0.5s
+LM head int4: the top 64 logits of every step recomputed from the checkpoint's rows
+weights loaded from the pack cache in 0.5s (int4, recipe rtn_v1; start-up so far 0.8s), available 5.80 GB
+decode xclbin (fp f0950a5b59ab9958): compiled + first token 0.2s
+engine ready, available 5.70 GB
+instruction stream 368 KiB per token
+wrote results\probe-decode-base.json
+RESULT decode base: NPU 21.675 ms median (21.372 min) per token, step 26.945 ms, weights at 29.54 GB/s
+done base
+NPU power mode: Default
+BUILT nomath: 64 streams checked, at most 3 transfers pending per channel, transfers identical to the unpatched design
+RUN: decode nomath, the engine's two start-up runs: 'compiled + first token' below ends the first, 'engine ready' the second
+model llama-3.2-1b-instruct: llama: hidden 2048, MLP 8192, 16 layers (0 conv, 16 full, 0 sliding), heads 32/8 x 64, vocab 128256, tied embeddings
+plan: {"lanes_qkvg": [6, 6, 6, 6, 6, 6, 6, 6], "lanes_out": [4, 4, 4, 4, 4, 4, 4, 4], "lanes_w13": [32, 32, 32, 32, 32, 32, 32, 32], "lanes_w2": [4, 4, 4, 4, 4, 4, 4, 4], "lanes_lm": [252, 252, 252, 252, 252, 252, 252, 252], "kv_splits": 1, "q_heads_per_core": 2, "vocab_padded": 129024, "weights_GiB": 0.59, "state_MiB": 128.0, "core_xl": 8192, "core_scr": 1088, "batch": 1, "res32": 1, "core_data_bytes": 46848, "w4": 1, "w4_mats": ["qkv", "o", "w13", "w2", "lm"], "w4_all": 1, "lm_topk": 64}
+NPU programs compiled (or found in the compile cache) before packing: 0.1s, available 6.60 GB
+pack cache: llama-3.2-1b-instruct-w4-rtn_v1-90b388ba466d236f.npk (0.59 GB, recipe rtn_v1) read in 0.2s
+LM head int4: the top 64 logits of every step recomputed from the checkpoint's rows
+weights loaded from the pack cache in 0.2s (int4, recipe rtn_v1; start-up so far 0.4s), available 5.88 GB
+decode xclbin (fp 6add4f22f9f5055c): compiled + first token 0.3s
+engine ready, available 5.71 GB
+instruction stream 368 KiB per token
+wrote results\probe-decode-nomath.json
+RESULT decode nomath: NPU 20.293 ms median (19.844 min) per token, step 22.682 ms, weights at 31.55 GB/s
+done nomath
+NPU power mode: Default
+BUILT mac2: 64 streams checked, at most 3 transfers pending per channel, transfers identical to the unpatched design
+RUN: decode mac2, the engine's two start-up runs: 'compiled + first token' below ends the first, 'engine ready' the second
+model llama-3.2-1b-instruct: llama: hidden 2048, MLP 8192, 16 layers (0 conv, 16 full, 0 sliding), heads 32/8 x 64, vocab 128256, tied embeddings
+plan: {"lanes_qkvg": [6, 6, 6, 6, 6, 6, 6, 6], "lanes_out": [4, 4, 4, 4, 4, 4, 4, 4], "lanes_w13": [32, 32, 32, 32, 32, 32, 32, 32], "lanes_w2": [4, 4, 4, 4, 4, 4, 4, 4], "lanes_lm": [252, 252, 252, 252, 252, 252, 252, 252], "kv_splits": 1, "q_heads_per_core": 2, "vocab_padded": 129024, "weights_GiB": 0.59, "state_MiB": 128.0, "core_xl": 8192, "core_scr": 1088, "batch": 1, "res32": 1, "core_data_bytes": 46848, "w4": 1, "w4_mats": ["qkv", "o", "w13", "w2", "lm"], "w4_all": 1, "lm_topk": 64}
+NPU programs compiled (or found in the compile cache) before packing: 0.1s, available 6.61 GB
+pack cache: llama-3.2-1b-instruct-w4-rtn_v1-90b388ba466d236f.npk (0.59 GB, recipe rtn_v1) read in 0.2s
+LM head int4: the top 64 logits of every step recomputed from the checkpoint's rows
+weights loaded from the pack cache in 0.2s (int4, recipe rtn_v1; start-up so far 0.4s), available 5.90 GB
+decode xclbin (fp 2fbb2284196d4346): compiled + first token 0.3s
+engine ready, available 5.73 GB
+instruction stream 368 KiB per token
+wrote results\probe-decode-mac2.json
+RESULT decode mac2: NPU 20.381 ms median (19.862 min) per token, step 23.17 ms, weights at 31.41 GB/s, logits identical to base: True
+done mac2
+NPU power mode: Default
+BUILT tile2: 64 streams checked, at most 3 transfers pending per channel, transfers identical to the unpatched design
+RUN: decode tile2, the engine's two start-up runs: 'compiled + first token' below ends the first, 'engine ready' the second
+model llama-3.2-1b-instruct: llama: hidden 2048, MLP 8192, 16 layers (0 conv, 16 full, 0 sliding), heads 32/8 x 64, vocab 128256, tied embeddings
+plan: {"lanes_qkvg": [6, 6, 6, 6, 6, 6, 6, 6], "lanes_out": [4, 4, 4, 4, 4, 4, 4, 4], "lanes_w13": [32, 32, 32, 32, 32, 32, 32, 32], "lanes_w2": [4, 4, 4, 4, 4, 4, 4, 4], "lanes_lm": [252, 252, 252, 252, 252, 252, 252, 252], "kv_splits": 1, "q_heads_per_core": 2, "vocab_padded": 129024, "weights_GiB": 0.59, "state_MiB": 128.0, "core_xl": 8192, "core_scr": 1088, "batch": 1, "res32": 1, "core_data_bytes": 46848, "w4": 1, "w4_mats": ["qkv", "o", "w13", "w2", "lm"], "w4_all": 1, "lm_topk": 64}
+NPU programs compiled (or found in the compile cache) before packing: 0.1s, available 6.62 GB
+pack cache: llama-3.2-1b-instruct-w4-rtn_v1-90b388ba466d236f.npk (0.59 GB, recipe rtn_v1) read in 0.2s
+LM head int4: the top 64 logits of every step recomputed from the checkpoint's rows
+weights loaded from the pack cache in 0.2s (int4, recipe rtn_v1; start-up so far 0.5s), available 5.89 GB
+decode xclbin (fp b9d27cf2a212320d): compiled + first token 0.3s
+engine ready, available 5.73 GB
+instruction stream 368 KiB per token
+wrote results\probe-decode-tile2.json
+RESULT decode tile2: NPU 20.348 ms median (19.817 min) per token, step 22.363 ms, weights at 31.46 GB/s, logits identical to base: True
+done tile2

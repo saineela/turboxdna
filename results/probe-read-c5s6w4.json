@@ -1,0 +1,36 @@
+{
+ "config": "c5s6w4",
+ "streams": 6,
+ "npu_power_mode": "Default",
+ "points": [
+  {
+   "bytes": 19464192,
+   "min_ms": 0.7715999963693321,
+   "median_ms": 0.8004999835975468,
+   "max_ms": 0.8262000046670437
+  },
+  {
+   "bytes": 38928384,
+   "min_ms": 1.395300030708313,
+   "median_ms": 1.4072000049054623,
+   "max_ms": 1.4882999821566045
+  },
+  {
+   "bytes": 77856768,
+   "min_ms": 2.502900024410337,
+   "median_ms": 2.5748999905772507,
+   "max_ms": 2.630899951327592
+  },
+  {
+   "bytes": 155713536,
+   "min_ms": 4.954100004397333,
+   "median_ms": 5.065799981821328,
+   "max_ms": 5.279500037431717
+  }
+ ],
+ "partition_report": "\n-----------------------------\n[0065:00:01.1] : NPU Phoenix\n-----------------------------\nAIE Partitions\n  Total Memory Usage: 212 MB\n  Partition Index   : 0\n    Columns: [1, 2, 3, 4]\n    HW Contexts:\n      |PID                 |Ctx ID     |Submissions |Migrations  |Err  |Priority |\n      |Process Name        |Status     |Completions |Suspensions |     |GOPS     |\n      |Memory Usage        |Instr BO   |            |            |     |FPS      |\n      |                    |           |            |            |     |Latency  |\n      |====================|===========|============|============|=====|=========|\n      |27080               |48         |0           |0           |0    |High     |\n      |python.exe          |Active     |0           |0           |     |N/A      |\n      |212 MB              |N/A        |            |            |     |N/A      |\n      |                    |           |            |            |     |N/A      |\n      |--------------------|-----------|------------|------------|-----|---------|\n",
+ "gbs": 32.69,
+ "gbs_per_stream": 5.45,
+ "call_overhead_ms": 0.173,
+ "data_check": "exact"
+}

@@ -1,0 +1,31 @@
+PRE cpu_load=31% free_ram_gb=6.38 builders=0 time=2026-12-26T19:08:39
+BUILT krow k=8 full: static check ok, at most 4 transfer(s) pending per channel, 335 KB of instructions
+NPU power mode: Default
+BUILT krow k=8 full: static check ok, at most 4 transfer(s) pending per channel, 335 KB of instructions
+RUN 1: krow k=8 full, first run
+  data checked against numpy; share of bf16 values equal to its rounding: {'o': 0.99609, 'w13': 0.99426, 'w2': 0.99707, 'qkv': 0.99935, 'lm': 1.0}
+RUN 2: krow k=8 full, timing 1/20
+RUN 3: krow k=8 full, timing 2/20
+RUN 4: krow k=8 full, timing 3/20
+RUN 5: krow k=8 full, timing 4/20
+RUN 6: krow k=8 full, timing 5/20
+RUN 7: krow k=8 full, timing 6/20
+RUN 8: krow k=8 full, timing 7/20
+RUN 9: krow k=8 full, timing 8/20
+RUN 10: krow k=8 full, timing 9/20
+RUN 11: krow k=8 full, timing 10/20
+RUN 12: krow k=8 full, timing 11/20
+RUN 13: krow k=8 full, timing 12/20
+RUN 14: krow k=8 full, timing 13/20
+RUN 15: krow k=8 full, timing 14/20
+RUN 16: krow k=8 full, timing 15/20
+RUN 17: krow k=8 full, timing 16/20
+RUN 18: krow k=8 full, timing 17/20
+RUN 19: krow k=8 full, timing 18/20
+RUN 20: krow k=8 full, timing 19/20
+RUN 21: krow k=8 full, timing 20/20
+RESULT krow k=8 full: 26.652 ms median (25.764 min, 179.007 max), weights at 23.9 GB/s, data correct
+wrote results\probe-krow-full-k8.json
+done krow k=8 full
+rows independent of k (full): yes
+EXIT 0

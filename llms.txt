@@ -1,0 +1,20 @@
+# TurboXDNA
+
+> Local LLM inference on the AMD Ryzen AI Phoenix NPU (XDNA1) under Windows 11: Llama 3.2 1B Instruct in int4, custom
+> AI Engine (AIE2) kernels, speculative decoding with up to 8 token rows per pass.
+
+Measured decode speed on a Ryzen 5 240: 106.5 tok/s editing, 245.5 tok/s repeating text, 63.7 tok/s open chat (one run).
+Prompt processing is not counted. Speeds depend on how predictable the text is. One model and one laptop tested.
+
+## Docs
+
+- [README](README.md): overview, performance, setup, limits
+- [Acceptance results](results/v1.md): all measured runs and caveats
+- [Credits and licenses](engine/NOTICE.md)
+
+## Code
+
+- [Core kernel](engine/krow_kern.cc): the k-row AIE program
+- [Engine](engine/krow_engine.py): host side
+- [Speculative loop](ngpu/draft.py) and [EAGLE-3 head](ngpu/head.py)
+- [Desktop app](gui/turboxdna.cpp)

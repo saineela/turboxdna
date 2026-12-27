@@ -1,0 +1,23 @@
+{
+ "k": 2,
+ "part": "layer",
+ "npu_power_mode": "Default",
+ "repeats": 20,
+ "min_ms": 1.213,
+ "median_ms": 1.45,
+ "max_ms": 1.641,
+ "weight_mb": 31.4,
+ "weight_gbs": 21.63,
+ "host_read_ms": 0.068,
+ "equal_share": {
+  "qkv": 0.99349,
+  "o": 0.99219,
+  "w13": 0.99219,
+  "w2": 0.99609
+ },
+ "row_hashes": [
+  "b1d531c3bef1ddae",
+  "c2c9733cb5aac226"
+ ],
+ "data_check": "ok"
+}

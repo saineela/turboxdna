@@ -1,0 +1,29 @@
+{
+ "k": 8,
+ "part": "layer",
+ "npu_power_mode": "Default",
+ "repeats": 20,
+ "min_ms": 1.38,
+ "median_ms": 1.506,
+ "max_ms": 20.839,
+ "weight_mb": 31.4,
+ "weight_gbs": 20.82,
+ "host_read_ms": 0.128,
+ "equal_share": {
+  "qkv": 0.99609,
+  "o": 0.99609,
+  "w13": 0.99402,
+  "w2": 0.99756
+ },
+ "row_hashes": [
+  "b1d531c3bef1ddae",
+  "c2c9733cb5aac226",
+  "d6945a9bb0fc8065",
+  "2ffa0b530e0ddd00",
+  "5867b2b8856ee07c",
+  "04800424ef00cc6a",
+  "a9c046e2c1b14d8c",
+  "879ecf0bb2eb02fc"
+ ],
+ "data_check": "ok"
+}

@@ -1,0 +1,12 @@
+Speeds are low / middle / high with the improved host work; in brackets the middle with today's.
+
+| k | matrices, ms (measured) | at most, for 80 on edit | pass_ms on edit, improved (today) | chat tok/s | edit tok/s | repeat tok/s | room per row on edit, ms |
+|---|---|---|---|---|---|---|---|
+| 1 | 27.77 | 5.40 | 34.9 (37.6) | 27 / 29 / 29 (27) | 27 / 29 / 29 (27) | 27 / 29 / 29 (27) | -20.76 |
+| 2 | 27.51 | 12.41 | 36.7 (41.3) | 38 / 43 / 44 (38) | 42 / 48 / 50 (43) | 48 / 54 / 54 (48) | -5.95 |
+| 4 | 28.00 | 18.05 | 41.1 (49.6) | 31 / 37 / 40 (32) | 49 / 63 / 69 (53) | 79 / 95 / 95 (79) | -0.89 |
+| 8 | 28.68 | 18.31 | 50.0 (66.1) | 24 / 32 / 34 (25) | 42 / 65 / 80 (51) | 111 / 150 / 152 (114) | 0.30 |
+
+The room must exceed the independent row cost of 1.6 ms (up to 3.7). Decode minus matrices for one row: -2.09 ms (a check only). With today's int8 drafting kernel, k = 8 gives 60 on edit.
+
+NO VERDICT: the matrices of one row take 27.77 ms, which leaves -2.09 ms of today's whole decode (25.679 ms) for attention and norms; at least 1.6 ms is plausible. Either the machine was slower than when the decode was measured, or the probe's one-row pass is not comparable with it. Measure both in one session (kernels/probe_decode.py, variant base) before deciding.

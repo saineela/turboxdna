@@ -1,0 +1,12 @@
+program for 1 rows: static check ok, at most 4 transfers queued per channel, 512 KB of instructions
+program for 8 rows: static check ok, at most 4 transfers queued per channel, 512 KB of instructions
+NPU power mode: Default
+program for 1 rows: static check ok, at most 4 transfers queued per channel, 512 KB of instructions
+program for 8 rows: static check ok, at most 4 transfers queued per channel, 512 KB of instructions
+pack cache: llama-3.2-1b-instruct-w4-rtn_v1-90b388ba466d236f.npk (0.59 GB, recipe rtn_v1) read in 0.1s
+k-row engine ready: programs for [1, 8] rows, weights hit (rtn_v1), available memory 6.31 GB
+run log: <repo>\logs\krow-20261226-211756-26248.log
+RESULT pass of 1 rows at position 500: NPU 19.314 ms median, with host work 20.866 ms (20 repeats)
+RESULT pass of 8 rows at position 500: NPU 23.241 ms median, with host work 28.405 ms (20 repeats)
+wrote results\krow-pass.json
+done

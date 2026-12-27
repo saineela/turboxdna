@@ -1,0 +1,10 @@
+bench-baseline-chat-spec.json: 2/5 prompts identical to the plain baseline -> MISMATCH
+  sky: first mismatch at token 28 (reference 35006, got 374; lengths 128 and 128), reference top-1 minus top-2 logit there: 0.0207
+  bread: first mismatch at token 67 (reference 16648, got 38; lengths 128 and 128), reference top-1 minus top-2 logit there: 0.0418
+  trip: first mismatch at token 24 (reference 46560, got 51887; lengths 128 and 128), reference top-1 minus top-2 logit there: 0.0100
+bench-baseline-edit-spec.json: 2/5 prompts identical to the plain baseline -> MISMATCH
+  hints: first mismatch at token 30 (reference 18161, got 13831; lengths 179 and 384), reference top-1 minus top-2 logit there: 0.0179
+  rename: first mismatch at token 280 (reference 198, got 220; lengths 365 and 384), reference top-1 minus top-2 logit there: 0.0436
+  validate: first mismatch at token 294 (reference 3492, got 279; lengths 384 and 384), reference top-1 minus top-2 logit there: 0.0042
+bench-baseline-repeat-spec.json: 5/5 prompts identical to the plain baseline
+3 files compared, 6 prompts differ, 0 not repeatable, 0 not comparable

@@ -1,0 +1,8 @@
+BUILT krow k=1 layer: static check ok, at most 4 transfer(s) pending per channel, 19 KB of instructions
+BUILT krow k=2 layer: static check ok, at most 4 transfer(s) pending per channel, 19 KB of instructions
+BUILT krow k=4 layer: static check ok, at most 4 transfer(s) pending per channel, 19 KB of instructions
+BUILT krow k=8 layer: static check ok, at most 4 transfer(s) pending per channel, 19 KB of instructions
+BUILT krow k=1 full: static check ok, at most 4 transfer(s) pending per channel, 335 KB of instructions
+BUILT krow k=2 full: static check ok, at most 4 transfer(s) pending per channel, 335 KB of instructions
+BUILT krow k=4 full: static check ok, at most 4 transfer(s) pending per channel, 335 KB of instructions
+BUILT krow k=8 full: static check ok, at most 4 transfer(s) pending per channel, 335 KB of instructions

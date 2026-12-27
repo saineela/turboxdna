@@ -1,0 +1,25 @@
+{
+ "k": 1,
+ "part": "full",
+ "npu_power_mode": "Default",
+ "repeats": 20,
+ "min_ms": 27.343,
+ "median_ms": 27.765,
+ "max_ms": 28.207,
+ "weight_mb": 636.9,
+ "weight_gbs": 22.94,
+ "host_read_ms": 0.148,
+ "equal_share": {
+  "o": 0.99609,
+  "w13": 0.99121,
+  "w2": 0.99609,
+  "qkv": 1,
+  "lm": 1.0
+ },
+ "row_hashes": [
+  "c08cdf4843f46dd9"
+ ],
+ "data_check": "ok",
+ "source": "43fa98964523",
+ "written": "2026-12-26T18:13:58"
+}

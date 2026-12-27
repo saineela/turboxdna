@@ -1,0 +1,12 @@
+bench engine=ours set=edit spec=False tune=[]; available memory 7.56 GB
+NPU power mode: Default
+program for 1 rows: static check ok, at most 4 transfers queued per channel, 512 KB of instructions
+pack cache: llama-3.2-1b-instruct-w4-rtn_v1-90b388ba466d236f.npk (0.59 GB, recipe rtn_v1) read in 0.1s
+k-row engine ready: programs for [1] rows, weights hit (rtn_v1), available memory 6.55 GB
+[transformers] Ignoring clean_up_tokenization_spaces=True for BPE tokenizer TokenizersBackend. The clean_up_tokenization post-processing step is designed for WordPiece tokenizers and is destructive for BPE (it strips spaces before punctuation). Set clean_up_tokenization_spaces=False to suppress this warning, or set clean_up_tokenization_spaces_for_bpe_even_though_it_will_corrupt_output=True to force cleanup anyway.
+  hints: prompt 148 tokens in 2.97 s, 176 new, 44.22 tok/s
+  rename: prompt 307 tokens in 6.22 s, 384 new, 34.15 tok/s
+  validate: prompt 503 tokens in 10.38 s, 384 new, 40.44 tok/s
+  comments: prompt 162 tokens in 3.33 s, 384 new, 42.03 tok/s
+  fix: prompt 438 tokens in 8.99 s, 384 new, 41.52 tok/s
+RESULT ours edit k=1: 39.71 tok/s decode (1707 tokens in 42.98 s), prompt 48.8 tok/s, APU 20.39 W (75 samples), CPU busy 14.6 %, lowest free memory 6.16 GB -> results\bench-ours-edit-k1.json

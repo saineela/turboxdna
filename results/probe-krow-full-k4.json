@@ -1,0 +1,28 @@
+{
+ "k": 4,
+ "part": "full",
+ "npu_power_mode": "Default",
+ "repeats": 20,
+ "min_ms": 27.165,
+ "median_ms": 27.996,
+ "max_ms": 50.193,
+ "weight_mb": 636.9,
+ "weight_gbs": 22.75,
+ "host_read_ms": 0.262,
+ "equal_share": {
+  "o": 0.99512,
+  "w13": 0.99438,
+  "w2": 0.99707,
+  "qkv": 0.99935,
+  "lm": 1.0
+ },
+ "row_hashes": [
+  "c08cdf4843f46dd9",
+  "7830c5facbb36306",
+  "aa59f139d1f1edff",
+  "92bef09509b56e15"
+ ],
+ "data_check": "ok",
+ "source": "43fa98964523",
+ "written": "2026-12-26T18:14:19"
+}

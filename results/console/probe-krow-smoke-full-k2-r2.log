@@ -1,0 +1,6 @@
+BUILT krow k=2 full: static check ok, at most 4 transfer(s) pending per channel, 335 KB of instructions
+NPU power mode: Default
+BUILT krow k=2 full: static check ok, at most 4 transfer(s) pending per channel, 335 KB of instructions
+RUN 1: krow k=2 full, first run
+  data checked against numpy; share of bf16 values equal to its rounding: {'o': 0.99219, 'w13': 0.99268, 'w2': 0.99609, 'qkv': 1, 'lm': 1.0}
+SMOKE OK: one run completed in 27.865 ms, data correct

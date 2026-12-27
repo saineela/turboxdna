@@ -1,0 +1,113 @@
+BUILT krow k=1 full: static check ok, at most 4 transfer(s) pending per channel, 335 KB of instructions
+BUILT krow k=2 full: static check ok, at most 4 transfer(s) pending per channel, 335 KB of instructions
+BUILT krow k=4 full: static check ok, at most 4 transfer(s) pending per channel, 335 KB of instructions
+BUILT krow k=8 full: static check ok, at most 4 transfer(s) pending per channel, 335 KB of instructions
+NPU power mode: Default
+BUILT krow k=1 full: static check ok, at most 4 transfer(s) pending per channel, 335 KB of instructions
+RUN 1: krow k=1 full, first run
+  data checked against numpy; share of bf16 values equal to its rounding: {'o': 0.99609, 'w13': 0.99121, 'w2': 0.99609, 'qkv': 1, 'lm': 1.0}
+RUN 2: krow k=1 full, timing 1/20
+RUN 3: krow k=1 full, timing 2/20
+RUN 4: krow k=1 full, timing 3/20
+RUN 5: krow k=1 full, timing 4/20
+RUN 6: krow k=1 full, timing 5/20
+RUN 7: krow k=1 full, timing 6/20
+RUN 8: krow k=1 full, timing 7/20
+RUN 9: krow k=1 full, timing 8/20
+RUN 10: krow k=1 full, timing 9/20
+RUN 11: krow k=1 full, timing 10/20
+RUN 12: krow k=1 full, timing 11/20
+RUN 13: krow k=1 full, timing 12/20
+RUN 14: krow k=1 full, timing 13/20
+RUN 15: krow k=1 full, timing 14/20
+RUN 16: krow k=1 full, timing 15/20
+RUN 17: krow k=1 full, timing 16/20
+RUN 18: krow k=1 full, timing 17/20
+RUN 19: krow k=1 full, timing 18/20
+RUN 20: krow k=1 full, timing 19/20
+RUN 21: krow k=1 full, timing 20/20
+RESULT krow k=1 full: 27.765 ms median (27.343 min, 28.207 max), weights at 22.94 GB/s, data correct
+wrote results\probe-krow-full-k1.json
+done krow k=1 full
+NPU power mode: Default
+BUILT krow k=2 full: static check ok, at most 4 transfer(s) pending per channel, 335 KB of instructions
+RUN 1: krow k=2 full, first run
+  data checked against numpy; share of bf16 values equal to its rounding: {'o': 0.99219, 'w13': 0.99268, 'w2': 0.99609, 'qkv': 1, 'lm': 1.0}
+RUN 2: krow k=2 full, timing 1/20
+RUN 3: krow k=2 full, timing 2/20
+RUN 4: krow k=2 full, timing 3/20
+RUN 5: krow k=2 full, timing 4/20
+RUN 6: krow k=2 full, timing 5/20
+RUN 7: krow k=2 full, timing 6/20
+RUN 8: krow k=2 full, timing 7/20
+RUN 9: krow k=2 full, timing 8/20
+RUN 10: krow k=2 full, timing 9/20
+RUN 11: krow k=2 full, timing 10/20
+RUN 12: krow k=2 full, timing 11/20
+RUN 13: krow k=2 full, timing 12/20
+RUN 14: krow k=2 full, timing 13/20
+RUN 15: krow k=2 full, timing 14/20
+RUN 16: krow k=2 full, timing 15/20
+RUN 17: krow k=2 full, timing 16/20
+RUN 18: krow k=2 full, timing 17/20
+RUN 19: krow k=2 full, timing 18/20
+RUN 20: krow k=2 full, timing 19/20
+RUN 21: krow k=2 full, timing 20/20
+RESULT krow k=2 full: 27.512 ms median (27.129 min, 56.341 max), weights at 23.15 GB/s, data correct
+wrote results\probe-krow-full-k2.json
+done krow k=2 full
+NPU power mode: Default
+BUILT krow k=4 full: static check ok, at most 4 transfer(s) pending per channel, 335 KB of instructions
+RUN 1: krow k=4 full, first run
+  data checked against numpy; share of bf16 values equal to its rounding: {'o': 0.99512, 'w13': 0.99438, 'w2': 0.99707, 'qkv': 0.99935, 'lm': 1.0}
+RUN 2: krow k=4 full, timing 1/20
+RUN 3: krow k=4 full, timing 2/20
+RUN 4: krow k=4 full, timing 3/20
+RUN 5: krow k=4 full, timing 4/20
+RUN 6: krow k=4 full, timing 5/20
+RUN 7: krow k=4 full, timing 6/20
+RUN 8: krow k=4 full, timing 7/20
+RUN 9: krow k=4 full, timing 8/20
+RUN 10: krow k=4 full, timing 9/20
+RUN 11: krow k=4 full, timing 10/20
+RUN 12: krow k=4 full, timing 11/20
+RUN 13: krow k=4 full, timing 12/20
+RUN 14: krow k=4 full, timing 13/20
+RUN 15: krow k=4 full, timing 14/20
+RUN 16: krow k=4 full, timing 15/20
+RUN 17: krow k=4 full, timing 16/20
+RUN 18: krow k=4 full, timing 17/20
+RUN 19: krow k=4 full, timing 18/20
+RUN 20: krow k=4 full, timing 19/20
+RUN 21: krow k=4 full, timing 20/20
+RESULT krow k=4 full: 27.996 ms median (27.165 min, 50.193 max), weights at 22.75 GB/s, data correct
+wrote results\probe-krow-full-k4.json
+done krow k=4 full
+NPU power mode: Default
+BUILT krow k=8 full: static check ok, at most 4 transfer(s) pending per channel, 335 KB of instructions
+RUN 1: krow k=8 full, first run
+  data checked against numpy; share of bf16 values equal to its rounding: {'o': 0.99609, 'w13': 0.99426, 'w2': 0.99707, 'qkv': 0.99935, 'lm': 1.0}
+RUN 2: krow k=8 full, timing 1/20
+RUN 3: krow k=8 full, timing 2/20
+RUN 4: krow k=8 full, timing 3/20
+RUN 5: krow k=8 full, timing 4/20
+RUN 6: krow k=8 full, timing 5/20
+RUN 7: krow k=8 full, timing 6/20
+RUN 8: krow k=8 full, timing 7/20
+RUN 9: krow k=8 full, timing 8/20
+RUN 10: krow k=8 full, timing 9/20
+RUN 11: krow k=8 full, timing 10/20
+RUN 12: krow k=8 full, timing 11/20
+RUN 13: krow k=8 full, timing 12/20
+RUN 14: krow k=8 full, timing 13/20
+RUN 15: krow k=8 full, timing 14/20
+RUN 16: krow k=8 full, timing 15/20
+RUN 17: krow k=8 full, timing 16/20
+RUN 18: krow k=8 full, timing 17/20
+RUN 19: krow k=8 full, timing 18/20
+RUN 20: krow k=8 full, timing 19/20
+RUN 21: krow k=8 full, timing 20/20
+RESULT krow k=8 full: 28.677 ms median (27.365 min, 177.979 max), weights at 22.21 GB/s, data correct
+wrote results\probe-krow-full-k8.json
+done krow k=8 full
+rows independent of k (full): yes

@@ -1,0 +1,458 @@
+{
+ "llama-3.2-1b-instruct|w4": {
+  "tune": {
+   "tmax": 4096,
+   "w8": 1,
+   "w4": 1,
+   "in_depth": 4,
+   "core_depth": 2,
+   "split_qkvg": null,
+   "split_out": null,
+   "split_w13": null,
+   "split_w2": null,
+   "split_lm": null,
+   "kv_splits": null,
+   "prefill_rows": 2048,
+   "cpu_rows": 2048,
+   "prefill_attn": "f32",
+   "prefetch": 1,
+   "batch": 2,
+   "res32": 1,
+   "shared_kv": 1
+  },
+  "plan": {
+   "lanes_qkvg": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6
+   ],
+   "lanes_out": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "lanes_w13": [
+    32,
+    32,
+    32,
+    32,
+    32,
+    32,
+    32,
+    32
+   ],
+   "lanes_w2": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "lanes_lm": [
+    252,
+    252,
+    252,
+    252,
+    252,
+    252,
+    252,
+    252
+   ],
+   "kv_splits": 1,
+   "q_heads_per_core": 2,
+   "vocab_padded": 129024,
+   "weights_GiB": 0.59,
+   "state_MiB": 128.0,
+   "core_xl": 8192,
+   "core_scr": 1088,
+   "batch": 2,
+   "res32": 1,
+   "core_data_bytes": 55040,
+   "w2_kt": [
+    16,
+    16
+   ],
+   "w4": 1,
+   "w4_mats": [
+    "qkv",
+    "o",
+    "w13",
+    "w2",
+    "lm"
+   ],
+   "w4_all": 1,
+   "lm_topk": 64,
+   "shared_kv": 1,
+   "state_seqs": 1
+  },
+  "model": "llama: hidden 2048, MLP 8192, 16 layers (0 conv, 16 full, 0 sliding), heads 32/8 x 64, vocab 128256, tied embeddings",
+  "build_fp": "0bdf7b9b0ff117bd",
+  "pack": {
+   "recipe": "rtn_v1",
+   "cache": "hit",
+   "path": "cache/packed/llama-3.2-1b-instruct-w4-rtn_v1-90b388ba466d236f.npk",
+   "seconds": 0.34
+  },
+  "build_fp_b1": "f0950a5b59ab9958",
+  "spec_parity": {
+   "keep_even": {
+    "positions": 64,
+    "bit_identical": 0,
+    "argmax_agree": 63,
+    "min_cos": 0.9995994328471733,
+    "min_cos_at": 60,
+    "max_abs_diff": 0.5774650573730469,
+    "full_vocab_max_diff": 0.5774650573730469,
+    "worst_at": 41,
+    "ok": true
+   },
+   "keep_odd": {
+    "positions": 65,
+    "bit_identical": 2,
+    "argmax_agree": 64,
+    "min_cos": 0.9996557664544518,
+    "min_cos_at": 60,
+    "max_abs_diff": 0.5502510070800781,
+    "full_vocab_max_diff": 0.5502510070800781,
+    "worst_at": 35,
+    "ok": true
+   },
+   "reject": {
+    "positions": 64,
+    "bit_identical": 0,
+    "argmax_agree": 63,
+    "min_cos": 0.9995994328471733,
+    "min_cos_at": 60,
+    "max_abs_diff": 0.5774650573730469,
+    "full_vocab_max_diff": 0.5774650573730469,
+    "worst_at": 41,
+    "ok": true
+   },
+   "mixed": {
+    "positions": 64,
+    "bit_identical": 0,
+    "argmax_agree": 64,
+    "min_cos": 0.999903341550119,
+    "min_cos_at": 60,
+    "max_abs_diff": 0.5050888061523438,
+    "full_vocab_max_diff": 0.5050888061523438,
+    "worst_at": 40,
+    "ok": true
+   },
+   "block_positions": 32,
+   "crosses_block": true,
+   "ok": true
+  },
+  "spec_gen": {
+   "repeat": {
+    "prompt_tokens": 120,
+    "plain_tokens": 128,
+    "spec_tokens": 128,
+    "identical_prefix": 128,
+    "identical": true,
+    "steps": 3,
+    "verifies": 63,
+    "accepted": 62,
+    "accept_rate": 0.9841269841269841,
+    "tokens_per_run": 1.9393939393939394,
+    "plain_tps": 33.70020741279469,
+    "spec_tps": 57.99882586670555,
+    "speedup": 1.7210228161588583
+   },
+   "edit": {
+    "prompt_tokens": 124,
+    "plain_tokens": 128,
+    "spec_tokens": 128,
+    "identical_prefix": 128,
+    "identical": true,
+    "steps": 87,
+    "verifies": 26,
+    "accepted": 14,
+    "accept_rate": 0.5384615384615384,
+    "tokens_per_run": 1.1327433628318584,
+    "plain_tps": 33.75280540303681,
+    "spec_tps": 37.45517618188251,
+    "speedup": 1.1096907570981518
+   },
+   "rag": {
+    "prompt_tokens": 148,
+    "plain_tokens": 28,
+    "spec_tokens": 28,
+    "identical_prefix": 28,
+    "identical": true,
+    "steps": 12,
+    "verifies": 8,
+    "accepted": 7,
+    "accept_rate": 0.875,
+    "tokens_per_run": 1.4,
+    "plain_tps": 34.270008830716215,
+    "spec_tps": 43.37853215519242,
+    "speedup": 1.265787014221958
+   },
+   "chat": {
+    "prompt_tokens": 46,
+    "plain_tokens": 79,
+    "spec_tokens": 79,
+    "identical_prefix": 79,
+    "identical": true,
+    "steps": 74,
+    "verifies": 3,
+    "accepted": 1,
+    "accept_rate": 0.3333333333333333,
+    "tokens_per_run": 1.025974025974026,
+    "plain_tps": 34.04152656065513,
+    "spec_tps": 34.67565459570265,
+    "speedup": 1.0186280728015424
+   },
+   "all_identical": true
+  },
+  "min_available_GB": 3.95,
+  "prefill_fp": "cca2561ea7c433f4"
+ },
+ "qwen2.5-0.5b|w4": {
+  "tune": {
+   "tmax": 4096,
+   "w8": 1,
+   "w4": 1,
+   "in_depth": 4,
+   "core_depth": 2,
+   "split_qkvg": null,
+   "split_out": null,
+   "split_w13": null,
+   "split_w2": null,
+   "split_lm": null,
+   "kv_splits": null,
+   "prefill_rows": 2048,
+   "cpu_rows": 2048,
+   "prefill_attn": "f32",
+   "prefetch": 1,
+   "res32": 1
+  },
+  "plan": {
+   "lanes_qkvg": [
+    2,
+    2,
+    2,
+    2,
+    3,
+    3,
+    3,
+    3
+   ],
+   "lanes_out": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "lanes_w13": [
+    18,
+    18,
+    18,
+    18,
+    20,
+    20,
+    20,
+    20
+   ],
+   "lanes_w2": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "lanes_lm": [
+    298,
+    298,
+    298,
+    298,
+    298,
+    298,
+    298,
+    298
+   ],
+   "kv_splits": 4,
+   "q_heads_per_core": 4,
+   "vocab_padded": 152576,
+   "weights_GiB": 0.28,
+   "state_MiB": 48.0,
+   "core_xl": 8192,
+   "core_scr": 1600,
+   "batch": 1,
+   "res32": 1,
+   "core_data_bytes": 43584,
+   "w4": 1,
+   "w4_mats": [
+    "qkv",
+    "o",
+    "w13",
+    "w2",
+    "lm"
+   ],
+   "w4_all": 1,
+   "lm_topk": 64
+  },
+  "model": "qwen2: hidden 1024, MLP 4864, 24 layers (0 conv, 24 full, 0 sliding), heads 16/2 x 64, vocab 151936, tied embeddings, 128 zero channels added to the model's 896, 2 zero query heads added, biases on q k v",
+  "build_fp": "abca3fd7658fdb6e",
+  "pack": {
+   "recipe": "rtn_v1",
+   "cache": "written",
+   "path": "<repo>\\cache\\packed\\qwen2.5-0.5b-w4-rtn_v1-adbba9eac1cfa819.npk",
+   "seconds": 4.16
+  },
+  "ref": {
+   "positions": 64,
+   "first": 0,
+   "prefill": 0,
+   "worst_cos": 0.35817659321832535,
+   "mean_cos": 0.8581211408500475,
+   "argmax_agree": 0.6875,
+   "kl_mean": 0.8853177603820339,
+   "kl_max": 10.349983803705802,
+   "seconds": 0.8263326000305824,
+   "nonfinite_npu": 0,
+   "nonfinite_cpu": 0,
+   "vocab_compared": 151936,
+   "split": 0,
+   "split_steps": 0
+  },
+  "speed": {
+   "steps": 64,
+   "tokens_per_s": 71.46614698630536,
+   "ms_per_token": 13.992639062962553
+  },
+  "min_available_GB": 4.65
+ },
+ "qwen2.5-0.5b|w8": {
+  "tune": {
+   "tmax": 4096,
+   "w8": 1,
+   "in_depth": 4,
+   "core_depth": 2,
+   "split_qkvg": null,
+   "split_out": null,
+   "split_w13": null,
+   "split_w2": null,
+   "split_lm": null,
+   "kv_splits": null,
+   "prefill_rows": 2048,
+   "cpu_rows": 2048,
+   "prefill_attn": "f32",
+   "prefetch": 1,
+   "res32": 1
+  },
+  "plan": {
+   "lanes_qkvg": [
+    2,
+    2,
+    2,
+    2,
+    3,
+    3,
+    3,
+    3
+   ],
+   "lanes_out": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "lanes_w13": [
+    18,
+    18,
+    18,
+    18,
+    20,
+    20,
+    20,
+    20
+   ],
+   "lanes_w2": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "lanes_lm": [
+    298,
+    298,
+    298,
+    298,
+    298,
+    298,
+    298,
+    298
+   ],
+   "kv_splits": 4,
+   "q_heads_per_core": 4,
+   "vocab_padded": 152576,
+   "weights_GiB": 0.55,
+   "state_MiB": 48.0,
+   "core_xl": 8192,
+   "core_scr": 1600,
+   "batch": 1,
+   "res32": 1,
+   "core_data_bytes": 43584
+  },
+  "model": "qwen2: hidden 1024, MLP 4864, 24 layers (0 conv, 24 full, 0 sliding), heads 16/2 x 64, vocab 151936, tied embeddings, 128 zero channels added to the model's 896, 2 zero query heads added, biases on q k v",
+  "build_fp": "aa9ae3f6971dcb16",
+  "pack": {
+   "recipe": "rtn_v1",
+   "cache": "written",
+   "path": "<repo>\\cache\\packed\\qwen2.5-0.5b-w8-rtn_v1-aae5966100a389d8.npk",
+   "seconds": 2.27
+  },
+  "ref": {
+   "positions": 64,
+   "first": 0,
+   "prefill": 0,
+   "worst_cos": 0.9464853668704013,
+   "mean_cos": 0.9981950770605956,
+   "argmax_agree": 0.921875,
+   "kl_mean": 0.013090900954496755,
+   "kl_max": 0.43034160098166424,
+   "seconds": 1.3585314000374638,
+   "nonfinite_npu": 0,
+   "nonfinite_cpu": 0,
+   "vocab_compared": 151936,
+   "split": 0,
+   "split_steps": 0
+  },
+  "speed": {
+   "steps": 64,
+   "tokens_per_s": 45.351136489014415,
+   "ms_per_token": 22.050164062420663
+  },
+  "min_available_GB": 4.45
+ }
+}

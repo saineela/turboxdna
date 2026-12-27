@@ -1,0 +1,113 @@
+BUILT krow k=1 layer: static check ok, at most 4 transfer(s) pending per channel, 19 KB of instructions
+BUILT krow k=2 layer: static check ok, at most 4 transfer(s) pending per channel, 19 KB of instructions
+BUILT krow k=4 layer: static check ok, at most 4 transfer(s) pending per channel, 19 KB of instructions
+BUILT krow k=8 layer: static check ok, at most 4 transfer(s) pending per channel, 19 KB of instructions
+NPU power mode: Default
+BUILT krow k=1 layer: static check ok, at most 4 transfer(s) pending per channel, 19 KB of instructions
+RUN 1: krow k=1 layer, first run
+  data checked against numpy; share of bf16 values equal to its rounding: {'qkv': 0.99479, 'o': 0.99219, 'w13': 0.99219, 'w2': 0.99609}
+RUN 2: krow k=1 layer, timing 1/20
+RUN 3: krow k=1 layer, timing 2/20
+RUN 4: krow k=1 layer, timing 3/20
+RUN 5: krow k=1 layer, timing 4/20
+RUN 6: krow k=1 layer, timing 5/20
+RUN 7: krow k=1 layer, timing 6/20
+RUN 8: krow k=1 layer, timing 7/20
+RUN 9: krow k=1 layer, timing 8/20
+RUN 10: krow k=1 layer, timing 9/20
+RUN 11: krow k=1 layer, timing 10/20
+RUN 12: krow k=1 layer, timing 11/20
+RUN 13: krow k=1 layer, timing 12/20
+RUN 14: krow k=1 layer, timing 13/20
+RUN 15: krow k=1 layer, timing 14/20
+RUN 16: krow k=1 layer, timing 15/20
+RUN 17: krow k=1 layer, timing 16/20
+RUN 18: krow k=1 layer, timing 17/20
+RUN 19: krow k=1 layer, timing 18/20
+RUN 20: krow k=1 layer, timing 19/20
+RUN 21: krow k=1 layer, timing 20/20
+RESULT krow k=1 layer: 1.41 ms median (1.248 min, 1.576 max), weights at 22.24 GB/s, data correct
+wrote results\probe-krow-layer-k1.json
+done krow k=1 layer
+NPU power mode: Default
+BUILT krow k=2 layer: static check ok, at most 4 transfer(s) pending per channel, 19 KB of instructions
+RUN 1: krow k=2 layer, first run
+  data checked against numpy; share of bf16 values equal to its rounding: {'qkv': 0.99349, 'o': 0.99219, 'w13': 0.99219, 'w2': 0.99609}
+RUN 2: krow k=2 layer, timing 1/20
+RUN 3: krow k=2 layer, timing 2/20
+RUN 4: krow k=2 layer, timing 3/20
+RUN 5: krow k=2 layer, timing 4/20
+RUN 6: krow k=2 layer, timing 5/20
+RUN 7: krow k=2 layer, timing 6/20
+RUN 8: krow k=2 layer, timing 7/20
+RUN 9: krow k=2 layer, timing 8/20
+RUN 10: krow k=2 layer, timing 9/20
+RUN 11: krow k=2 layer, timing 10/20
+RUN 12: krow k=2 layer, timing 11/20
+RUN 13: krow k=2 layer, timing 12/20
+RUN 14: krow k=2 layer, timing 13/20
+RUN 15: krow k=2 layer, timing 14/20
+RUN 16: krow k=2 layer, timing 15/20
+RUN 17: krow k=2 layer, timing 16/20
+RUN 18: krow k=2 layer, timing 17/20
+RUN 19: krow k=2 layer, timing 18/20
+RUN 20: krow k=2 layer, timing 19/20
+RUN 21: krow k=2 layer, timing 20/20
+RESULT krow k=2 layer: 1.45 ms median (1.213 min, 1.641 max), weights at 21.63 GB/s, data correct
+wrote results\probe-krow-layer-k2.json
+done krow k=2 layer
+NPU power mode: Default
+BUILT krow k=4 layer: static check ok, at most 4 transfer(s) pending per channel, 19 KB of instructions
+RUN 1: krow k=4 layer, first run
+  data checked against numpy; share of bf16 values equal to its rounding: {'qkv': 0.99414, 'o': 0.99316, 'w13': 0.99316, 'w2': 0.99707}
+RUN 2: krow k=4 layer, timing 1/20
+RUN 3: krow k=4 layer, timing 2/20
+RUN 4: krow k=4 layer, timing 3/20
+RUN 5: krow k=4 layer, timing 4/20
+RUN 6: krow k=4 layer, timing 5/20
+RUN 7: krow k=4 layer, timing 6/20
+RUN 8: krow k=4 layer, timing 7/20
+RUN 9: krow k=4 layer, timing 8/20
+RUN 10: krow k=4 layer, timing 9/20
+RUN 11: krow k=4 layer, timing 10/20
+RUN 12: krow k=4 layer, timing 11/20
+RUN 13: krow k=4 layer, timing 12/20
+RUN 14: krow k=4 layer, timing 13/20
+RUN 15: krow k=4 layer, timing 14/20
+RUN 16: krow k=4 layer, timing 15/20
+RUN 17: krow k=4 layer, timing 16/20
+RUN 18: krow k=4 layer, timing 17/20
+RUN 19: krow k=4 layer, timing 18/20
+RUN 20: krow k=4 layer, timing 19/20
+RUN 21: krow k=4 layer, timing 20/20
+RESULT krow k=4 layer: 1.407 ms median (1.25 min, 1.701 max), weights at 22.29 GB/s, data correct
+wrote results\probe-krow-layer-k4.json
+done krow k=4 layer
+NPU power mode: Default
+BUILT krow k=8 layer: static check ok, at most 4 transfer(s) pending per channel, 19 KB of instructions
+RUN 1: krow k=8 layer, first run
+  data checked against numpy; share of bf16 values equal to its rounding: {'qkv': 0.99609, 'o': 0.99609, 'w13': 0.99402, 'w2': 0.99756}
+RUN 2: krow k=8 layer, timing 1/20
+RUN 3: krow k=8 layer, timing 2/20
+RUN 4: krow k=8 layer, timing 3/20
+RUN 5: krow k=8 layer, timing 4/20
+RUN 6: krow k=8 layer, timing 5/20
+RUN 7: krow k=8 layer, timing 6/20
+RUN 8: krow k=8 layer, timing 7/20
+RUN 9: krow k=8 layer, timing 8/20
+RUN 10: krow k=8 layer, timing 9/20
+RUN 11: krow k=8 layer, timing 10/20
+RUN 12: krow k=8 layer, timing 11/20
+RUN 13: krow k=8 layer, timing 12/20
+RUN 14: krow k=8 layer, timing 13/20
+RUN 15: krow k=8 layer, timing 14/20
+RUN 16: krow k=8 layer, timing 15/20
+RUN 17: krow k=8 layer, timing 16/20
+RUN 18: krow k=8 layer, timing 17/20
+RUN 19: krow k=8 layer, timing 18/20
+RUN 20: krow k=8 layer, timing 19/20
+RUN 21: krow k=8 layer, timing 20/20
+RESULT krow k=8 layer: 1.506 ms median (1.38 min, 20.839 max), weights at 20.82 GB/s, data correct
+wrote results\probe-krow-layer-k8.json
+done krow k=8 layer
+rows independent of k (layer): yes

@@ -1,0 +1,8 @@
+PRE cpu_load=26% free_ram_gb=6.33 builders=0 time=2026-12-26T19:06:29
+BUILT att k=8 layer: static check of 1 stream(s) ok, at most 3 transfer(s) pending per channel
+NPU power mode: Default
+BUILT att k=8 layer: static check of 1 stream(s) ok, at most 3 transfer(s) pending per channel
+RUN 1: att k=8 layer position 500, first run
+  data checked against numpy; share of outputs equal to its rounding: at least 0.9951 in every row
+SMOKE OK: one run completed in 1.913 ms, data correct
+EXIT 0

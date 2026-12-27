@@ -1,0 +1,4 @@
+BUILT mac: static check ok, at most 1 transfer(s) pending per channel
+NPU power mode: Default
+BUILT mac: static check ok, at most 1 transfer(s) pending per channel
+NPU FAULT: run ended ert_cmd_state.ERT_CMD_STATE_TIMEOUT after 5.0 s. Stop here and report; do not retry.

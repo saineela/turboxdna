@@ -1,0 +1,42 @@
+BUILT c4s8: 8 streams, static check ok, at most 1 transfer(s) pending per channel
+NPU power mode: Default
+BUILT c4s8: 8 streams, static check ok, at most 1 transfer(s) pending per channel
+RUN 1: c4s8 M=1, warm-up
+RUN 2: c4s8 M=1, timing 1/7
+RUN 3: c4s8 M=1, timing 2/7
+RUN 4: c4s8 M=1, timing 3/7
+RUN 5: c4s8 M=1, timing 4/7
+RUN 6: c4s8 M=1, timing 5/7
+RUN 7: c4s8 M=1, timing 6/7
+RUN 8: c4s8 M=1, timing 7/7
+  c4s8   26.0 MB: min 0.995 ms, median 1.193 ms, 26.07 GB/s
+RUN 9: c4s8 M=2, warm-up
+RUN 10: c4s8 M=2, timing 1/7
+RUN 11: c4s8 M=2, timing 2/7
+RUN 12: c4s8 M=2, timing 3/7
+RUN 13: c4s8 M=2, timing 4/7
+RUN 14: c4s8 M=2, timing 5/7
+RUN 15: c4s8 M=2, timing 6/7
+RUN 16: c4s8 M=2, timing 7/7
+  c4s8   51.9 MB: min 1.866 ms, median 2.117 ms, 27.81 GB/s
+RUN 17: c4s8 M=4, warm-up
+RUN 18: c4s8 M=4, timing 1/7
+RUN 19: c4s8 M=4, timing 2/7
+RUN 20: c4s8 M=4, timing 3/7
+RUN 21: c4s8 M=4, timing 4/7
+RUN 22: c4s8 M=4, timing 5/7
+RUN 23: c4s8 M=4, timing 6/7
+RUN 24: c4s8 M=4, timing 7/7
+  c4s8  103.8 MB: min 3.631 ms, median 3.963 ms, 28.59 GB/s
+RUN 25: c4s8 M=8, warm-up
+RUN 26: c4s8 M=8, timing 1/7
+RUN 27: c4s8 M=8, timing 2/7
+RUN 28: c4s8 M=8, timing 3/7
+RUN 29: c4s8 M=8, timing 4/7
+RUN 30: c4s8 M=8, timing 5/7
+RUN 31: c4s8 M=8, timing 6/7
+RUN 32: c4s8 M=8, timing 7/7
+  c4s8  207.6 MB: min 6.962 ms, median 7.615 ms, 29.82 GB/s
+RESULT read c4s8: 30.46 GB/s total, 3.81 per stream, fixed cost 0.169 ms per call, data exact
+wrote results\probe-read-c4s8.json
+done c4s8

@@ -1,0 +1,7 @@
+program for 1 rows: static check ok, at most 4 transfers queued per channel, 512 KB of instructions
+NPU power mode: Default
+program for 1 rows: static check ok, at most 4 transfers queued per channel, 512 KB of instructions
+pack cache: llama-3.2-1b-instruct-w4-rtn_v1-90b388ba466d236f.npk (0.59 GB, recipe rtn_v1) read in 0.1s
+k-row engine ready: programs for [1] rows, weights hit (rtn_v1), available memory 6.39 GB
+run log: <repo>\logs\krow-20261226-211714-5396.log
+SMOKE OK: one run of 1 rows completed in 23.321 ms, data correct

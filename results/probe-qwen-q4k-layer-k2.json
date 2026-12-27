@@ -1,0 +1,42 @@
+{
+ "k": 2,
+ "part": "layer",
+ "weights": "random",
+ "npu_power_mode": "Default",
+ "repeats": 20,
+ "min_ms": 1.168,
+ "median_ms": 1.231,
+ "max_ms": 1.393,
+ "times_ms": [
+  1.306,
+  1.168,
+  1.187,
+  1.314,
+  1.262,
+  1.393,
+  1.344,
+  1.252,
+  1.258,
+  1.192,
+  1.191,
+  1.17,
+  1.21,
+  1.26,
+  1.178,
+  1.258,
+  1.189,
+  1.328,
+  1.198,
+  1.177
+ ],
+ "weight_mb": 33.3,
+ "weight_gbs": 27.08,
+ "equal_share": 0.99987,
+ "row_hashes": [
+  "af521c2188a9faea",
+  "a56e51c4b6b6523e"
+ ],
+ "data_check": "ok",
+ "source": "e3286911d340",
+ "written": "2026-12-27T01:46:57"
+}

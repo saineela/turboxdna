@@ -1,0 +1,81 @@
+BUILT base: 64 streams checked, at most 3 transfers pending per channel
+compiled base
+NPU power mode: Default
+BUILT base: 64 streams checked, at most 3 transfers pending per channel
+RUN: decode base, the engine's two start-up runs: 'compiled + first token' below ends the first, 'engine ready' the second
+model llama-3.2-1b-instruct: llama: hidden 2048, MLP 8192, 16 layers (0 conv, 16 full, 0 sliding), heads 32/8 x 64, vocab 128256, tied embeddings
+plan: {"lanes_qkvg": [6, 6, 6, 6, 6, 6, 6, 6], "lanes_out": [4, 4, 4, 4, 4, 4, 4, 4], "lanes_w13": [32, 32, 32, 32, 32, 32, 32, 32], "lanes_w2": [4, 4, 4, 4, 4, 4, 4, 4], "lanes_lm": [252, 252, 252, 252, 252, 252, 252, 252], "kv_splits": 1, "q_heads_per_core": 2, "vocab_padded": 129024, "weights_GiB": 0.59, "state_MiB": 128.0, "core_xl": 8192, "core_scr": 1088, "batch": 1, "res32": 1, "core_data_bytes": 46848, "w4": 1, "w4_mats": ["qkv", "o", "w13", "w2", "lm"], "w4_all": 1, "lm_topk": 64}
+NPU programs compiled (or found in the compile cache) before packing: 0.1s, available 6.17 GB
+pack cache: llama-3.2-1b-instruct-w4-rtn_v1-90b388ba466d236f.npk (0.59 GB, recipe rtn_v1) read in 0.6s
+LM head int4: the top 64 logits of every step recomputed from the checkpoint's rows
+weights loaded from the pack cache in 0.6s (int4, recipe rtn_v1; start-up so far 1.2s), available 5.45 GB
+decode xclbin (fp f0950a5b59ab9958): compiled + first token 0.4s
+engine ready, available 5.21 GB
+instruction stream 368 KiB per token
+RUN: decode base, position 0
+RUN: decode base, position 1
+RUN: decode base, position 2
+RUN: decode base, position 3
+RUN: decode base, position 4
+RUN: decode base, position 5
+RUN: decode base, position 6
+RUN: decode base, position 7
+RUN: decode base, position 8
+RUN: decode base, position 9
+RUN: decode base, position 10
+RUN: decode base, position 11
+RUN: decode base, position 12
+RUN: decode base, position 13
+RUN: decode base, position 14
+RUN: decode base, position 15
+RUN: decode base, position 16
+RUN: decode base, position 17
+RUN: decode base, position 18
+RUN: decode base, position 19
+RUN: decode base, position 20
+RUN: decode base, position 21
+RUN: decode base, position 22
+RUN: decode base, position 23
+RUN: decode base, position 24
+RUN: decode base, position 25
+RUN: decode base, position 26
+RUN: decode base, position 27
+RUN: decode base, position 28
+RUN: decode base, position 29
+RUN: decode base, position 30
+RUN: decode base, position 31
+RUN: decode base, position 32
+RUN: decode base, position 33
+RUN: decode base, position 34
+RUN: decode base, position 35
+RUN: decode base, position 36
+RUN: decode base, position 37
+RUN: decode base, position 38
+RUN: decode base, position 39
+RUN: decode base, position 40
+RUN: decode base, position 41
+RUN: decode base, position 42
+RUN: decode base, position 43
+RUN: decode base, position 44
+RUN: decode base, position 45
+RUN: decode base, position 46
+RUN: decode base, position 47
+RUN: decode base, position 48
+RUN: decode base, position 49
+RUN: decode base, position 50
+RUN: decode base, position 51
+RUN: decode base, position 52
+RUN: decode base, position 53
+RUN: decode base, position 54
+RUN: decode base, position 55
+RUN: decode base, position 56
+RUN: decode base, position 57
+RUN: decode base, position 58
+RUN: decode base, position 59
+RUN: decode base, position 60
+RUN: decode base, position 61
+RUN: decode base, position 62
+RUN: decode base, position 63
+wrote results\probe-decode-base.json
+RESULT decode base: NPU 25.679 ms median (24.833 min) per token, step 30.325 ms, weights at 24.93 GB/s
+done base

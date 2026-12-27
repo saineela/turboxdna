@@ -1,0 +1,6 @@
+  sky: prompt 54 tokens in 0.22 s, 128 new, 34.69 tok/s
+  bread: prompt 55 tokens in 0.27 s, 128 new, 33.7 tok/s
+  job: prompt 53 tokens in 0.50 s, 128 new, 31.56 tok/s
+  tides: prompt 47 tokens in 0.32 s, 128 new, 30.46 tok/s
+  trip: prompt 49 tokens in 0.41 s, 128 new, 28.2 tok/s
+RESULT baseline chat: 31.55 tok/s decode (635 tokens in 20.13 s), prompt 149.9 tok/s, APU None W (0 samples), lowest free memory 3.65 GB -> results\bench-baseline-chat.json

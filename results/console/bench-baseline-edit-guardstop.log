@@ -1,0 +1,12 @@
+bench engine=baseline set=edit spec=False tune=[]; available memory 3.93 GB
+NPU power mode: Default
+model llama-3.2-1b-instruct: llama: hidden 2048, MLP 8192, 16 layers (0 conv, 16 full, 0 sliding), heads 32/8 x 64, vocab 128256, tied embeddings
+plan: {"lanes_qkvg": [6, 6, 6, 6, 6, 6, 6, 6], "lanes_out": [4, 4, 4, 4, 4, 4, 4, 4], "lanes_w13": [32, 32, 32, 32, 32, 32, 32, 32], "lanes_w2": [4, 4, 4, 4, 4, 4, 4, 4], "lanes_lm": [252, 252, 252, 252, 252, 252, 252, 252], "kv_splits": 1, "q_heads_per_core": 2, "vocab_padded": 129024, "weights_GiB": 0.59, "state_MiB": 128.0, "core_xl": 8192, "core_scr": 1088, "batch": 1, "res32": 1, "core_data_bytes": 46848, "w4": 1, "w4_mats": ["qkv", "o", "w13", "w2", "lm"], "w4_all": 1, "lm_topk": 64}
+NPU programs compiled (or found in the compile cache) before packing: 0.5s, available 3.20 GB
+pack cache: llama-3.2-1b-instruct-w4-rtn_v1-90b388ba466d236f.npk (0.59 GB, recipe rtn_v1) read in 0.7s
+LM head int4: the top 64 logits of every step recomputed from the checkpoint's rows
+weights loaded from the pack cache in 0.7s (int4, recipe rtn_v1; start-up so far 1.9s), available 2.57 GB
+decode xclbin (fp f0950a5b59ab9958): compiled + first token 0.3s
+instruction stream 368 KiB per token
+engine ready, available 2.58 GB
+MEMORY GUARD: available 2.47 GB < 2.5 GB -> stopping

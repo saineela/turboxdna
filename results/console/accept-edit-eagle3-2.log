@@ -1,0 +1,16 @@
+bench engine=ours set=edit spec=False tune=[]; available memory 3.88 GB
+NPU power mode: Default
+program for 1 rows: static check ok, at most 4 transfers queued per channel, 512 KB of instructions
+program for 8 rows: static check ok, at most 4 transfers queued per channel, 512 KB of instructions
+instruction streams of all positions made in 3.6 s
+pack cache: llama-3.2-1b-instruct-w4-rtn_v1-90b388ba466d236f.npk (0.59 GB, recipe rtn_v1) read in 0.2s
+k-row engine ready: programs for [1, 8] rows, weights hit (rtn_v1), available memory 2.71 GB
+host settings (None: the default): {'rows': 'lazy', 'threads': 1, 'NPU_WAIT': None, 'NPU_STREAMS': None, 'NPU_PICK': None, 'NPU_HOST_THREADS': None}
+draft head: EAGLE-3, kernel avx512, 3 threads
+[transformers] Ignoring clean_up_tokenization_spaces=True for BPE tokenizer TokenizersBackend. The clean_up_tokenization post-processing step is designed for WordPiece tokenizers and is destructive for BPE (it strips spaces before punctuation). Set clean_up_tokenization_spaces=False to suppress this warning, or set clean_up_tokenization_spaces_for_bpe_even_though_it_will_corrupt_output=True to force cleanup anyway.
+  hints: prompt 148 tokens in 0.45 s, 176 new, 111.94 tok/s, 128/47 drafts kept, head 35 drafts in 0.30 s
+  rename: prompt 307 tokens in 0.94 s, 384 new, 95.69 tok/s, 263/119 drafts kept, head 74 drafts in 0.64 s
+  validate: prompt 503 tokens in 1.54 s, 384 new, 168.65 tok/s, 318/65 drafts kept, head 23 drafts in 0.32 s
+  comments: prompt 162 tokens in 0.50 s, 384 new, 79.46 tok/s, 236/147 drafts kept, head 114 drafts in 0.90 s
+  fix: prompt 438 tokens in 1.34 s, 384 new, 106.64 tok/s, 279/102 drafts kept, head 61 drafts in 0.59 s
+RESULT ours edit k=8 eagle3: 105.06 tok/s decode (1707 tokens in 16.25 s), prompt 327.0 tok/s, APU 23.07 W (28 samples), CPU busy 39.1 %, lowest free memory 2.58 GB -> results\bench-ours-edit-k8-eagle3.json

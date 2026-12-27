@@ -1,0 +1,5 @@
+bench-ours-chat-k1.json: 2/5 prompts identical to the plain baseline -> MISMATCH
+  bread: first mismatch at token 36 (reference 11363, got 4382; lengths 128 and 128), reference top-1 minus top-2 logit there: 0.0117
+  tides: first mismatch at token 0 (reference 791, got 97283; lengths 128 and 128), reference top-1 minus top-2 logit there: 0.0258
+  trip: first mismatch at token 18 (reference 45152, got 93198; lengths 128 and 128), reference top-1 minus top-2 logit there: 0.0459
+1 files compared, 3 prompts differ, 0 not repeatable, 0 not comparable

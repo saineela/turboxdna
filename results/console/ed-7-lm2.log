@@ -1,0 +1,89 @@
+PRE cpu_load=23% free_ram_gb=6.38 builders=0 time=2026-12-26T19:07:59
+BUILT lm2 k=8 lm: static check ok, at most 2 transfer(s) pending per channel, 3 KB of instructions
+BUILT lm2 k=8 lm4: static check ok, at most 2 transfer(s) pending per channel, 3 KB of instructions
+BUILT lm2 k=8 full: static check ok, at most 4 transfer(s) pending per channel, 335 KB of instructions
+NPU power mode: Default
+BUILT lm2 k=8 lm: static check ok, at most 2 transfer(s) pending per channel, 3 KB of instructions
+RUN 1: lm2 k=8 lm, first run
+  data checked against numpy; share of bf16 values equal to its rounding: {'lm': 1.0}
+RUN 2: lm2 k=8 lm, timing 1/20
+RUN 3: lm2 k=8 lm, timing 2/20
+RUN 4: lm2 k=8 lm, timing 3/20
+RUN 5: lm2 k=8 lm, timing 4/20
+RUN 6: lm2 k=8 lm, timing 5/20
+RUN 7: lm2 k=8 lm, timing 6/20
+RUN 8: lm2 k=8 lm, timing 7/20
+RUN 9: lm2 k=8 lm, timing 8/20
+RUN 10: lm2 k=8 lm, timing 9/20
+RUN 11: lm2 k=8 lm, timing 10/20
+RUN 12: lm2 k=8 lm, timing 11/20
+RUN 13: lm2 k=8 lm, timing 12/20
+RUN 14: lm2 k=8 lm, timing 13/20
+RUN 15: lm2 k=8 lm, timing 14/20
+RUN 16: lm2 k=8 lm, timing 15/20
+RUN 17: lm2 k=8 lm, timing 16/20
+RUN 18: lm2 k=8 lm, timing 17/20
+RUN 19: lm2 k=8 lm, timing 18/20
+RUN 20: lm2 k=8 lm, timing 19/20
+RUN 21: lm2 k=8 lm, timing 20/20
+RESULT lm2 k=8 lm: 3.1 ms median (2.714 min, 27.413 max), 69.7 MB of weights at 22.5 GB/s, data correct
+wrote results\probe-lm2-lm-k8.json
+done lm2 k=8 lm
+NPU power mode: Default
+BUILT lm2 k=8 lm4: static check ok, at most 2 transfer(s) pending per channel, 3 KB of instructions
+RUN 1: lm2 k=8 lm4, first run
+  data checked against numpy; share of bf16 values equal to its rounding: {'lm': 1.0}
+RUN 2: lm2 k=8 lm4, timing 1/20
+RUN 3: lm2 k=8 lm4, timing 2/20
+RUN 4: lm2 k=8 lm4, timing 3/20
+RUN 5: lm2 k=8 lm4, timing 4/20
+RUN 6: lm2 k=8 lm4, timing 5/20
+RUN 7: lm2 k=8 lm4, timing 6/20
+RUN 8: lm2 k=8 lm4, timing 7/20
+RUN 9: lm2 k=8 lm4, timing 8/20
+RUN 10: lm2 k=8 lm4, timing 9/20
+RUN 11: lm2 k=8 lm4, timing 10/20
+RUN 12: lm2 k=8 lm4, timing 11/20
+RUN 13: lm2 k=8 lm4, timing 12/20
+RUN 14: lm2 k=8 lm4, timing 13/20
+RUN 15: lm2 k=8 lm4, timing 14/20
+RUN 16: lm2 k=8 lm4, timing 15/20
+RUN 17: lm2 k=8 lm4, timing 16/20
+RUN 18: lm2 k=8 lm4, timing 17/20
+RUN 19: lm2 k=8 lm4, timing 18/20
+RUN 20: lm2 k=8 lm4, timing 19/20
+RUN 21: lm2 k=8 lm4, timing 20/20
+RESULT lm2 k=8 lm4: 5.38 ms median (4.969 min, 38.254 max), 135.2 MB of weights at 25.13 GB/s, data correct
+wrote results\probe-lm2-lm4-k8.json
+done lm2 k=8 lm4
+NPU power mode: Default
+BUILT lm2 k=8 full: static check ok, at most 4 transfer(s) pending per channel, 335 KB of instructions
+RUN 1: lm2 k=8 full, first run
+  data checked against numpy; share of bf16 values equal to its rounding: {'o': 0.99463, 'w13': 0.9928, 'w2': 0.99756, 'qkv': 0.99902, 'lm': 1.0}
+RUN 2: lm2 k=8 full, timing 1/20
+RUN 3: lm2 k=8 full, timing 2/20
+RUN 4: lm2 k=8 full, timing 3/20
+RUN 5: lm2 k=8 full, timing 4/20
+RUN 6: lm2 k=8 full, timing 5/20
+RUN 7: lm2 k=8 full, timing 6/20
+RUN 8: lm2 k=8 full, timing 7/20
+RUN 9: lm2 k=8 full, timing 8/20
+RUN 10: lm2 k=8 full, timing 9/20
+RUN 11: lm2 k=8 full, timing 10/20
+RUN 12: lm2 k=8 full, timing 11/20
+RUN 13: lm2 k=8 full, timing 12/20
+RUN 14: lm2 k=8 full, timing 13/20
+RUN 15: lm2 k=8 full, timing 14/20
+RUN 16: lm2 k=8 full, timing 15/20
+RUN 17: lm2 k=8 full, timing 16/20
+RUN 18: lm2 k=8 full, timing 17/20
+RUN 19: lm2 k=8 full, timing 18/20
+RUN 20: lm2 k=8 full, timing 19/20
+RUN 21: lm2 k=8 full, timing 20/20
+RESULT lm2 k=8 full: 24.153 ms median (23.613 min, 178.711 max), 571.5 MB of weights at 23.66 GB/s, data correct
+wrote results\probe-lm2-full-k8.json
+done lm2 k=8 full
+rows independent of k (lm): yes
+rows independent of k (lm4): yes
+rows independent of k (full): yes
+EXIT 0

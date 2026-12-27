@@ -1,0 +1,33 @@
+bench engine=baseline set=repeat spec=True tune=['batch=2', 'shared_kv=1']; available memory 5.38 GB
+NPU power mode: Default
+model llama-3.2-1b-instruct: llama: hidden 2048, MLP 8192, 16 layers (0 conv, 16 full, 0 sliding), heads 32/8 x 64, vocab 128256, tied embeddings
+plan: {"lanes_qkvg": [6, 6, 6, 6, 6, 6, 6, 6], "lanes_out": [4, 4, 4, 4, 4, 4, 4, 4], "lanes_w13": [32, 32, 32, 32, 32, 32, 32, 32], "lanes_w2": [4, 4, 4, 4, 4, 4, 4, 4], "lanes_lm": [252, 252, 252, 252, 252, 252, 252, 252], "kv_splits": 1, "q_heads_per_core": 2, "vocab_padded": 129024, "weights_GiB": 0.59, "state_MiB": 128.0, "core_xl": 8192, "core_scr": 1088, "batch": 2, "res32": 1, "core_data_bytes": 55040, "w2_kt": [16, 16], "w4": 1, "w4_mats": ["qkv", "o", "w13", "w2", "lm"], "w4_all": 1, "lm_topk": 64, "shared_kv": 1, "state_seqs": 1}
+NPU programs compiled (or found in the compile cache) before packing: 0.5s, available 5.33 GB
+pack cache: llama-3.2-1b-instruct-w4-rtn_v1-90b388ba466d236f.npk (0.59 GB, recipe rtn_v1) read in 0.4s
+LM head int4: the top 64 logits of every step recomputed from the checkpoint's rows
+weights loaded from the pack cache in 0.4s (int4, recipe rtn_v1; start-up so far 1.4s), available 4.61 GB
+decode xclbin (fp f0950a5b59ab9958): compiled + first token 0.4s
+batch-2 verify (shared KV) xclbin (fp 0bdf7b9b0ff117bd): compiled + first step 0.4s
+instruction stream 368 KiB per token
+batch-2 instruction stream 501 KiB per step
+engine ready, available 4.89 GB
+prefill GEMM xclbin (fp cca2561ea7c433f4): compiled + first call 0.1s
+PREFILL 196 positions in 0.39s = 501 tokens/s | npu_gemm 0.27s, cpu_mixer 0.08s, cpu_small 0.02s
+PREFILL 196 positions in 0.48s = 407 tokens/s | npu_gemm 0.31s, cpu_mixer 0.11s, cpu_small 0.03s
+PREFILL 163 positions in 0.75s = 217 tokens/s | npu_gemm 0.37s, cpu_mixer 0.28s, cpu_small 0.05s
+[transformers] Ignoring clean_up_tokenization_spaces=True for BPE tokenizer TokenizersBackend. The clean_up_tokenization post-processing step is designed for WordPiece tokenizers and is destructive for BPE (it strips spaces before punctuation). Set clean_up_tokenization_spaces=False to suppress this warning, or set clean_up_tokenization_spaces_for_bpe_even_though_it_will_corrupt_output=True to force cleanup anyway.
+  prose: prompt 164 tokens in 0.78 s, 116 new, 54.05 tok/s, 57/57 drafts kept
+PREFILL 158 positions in 0.67s = 236 tokens/s | npu_gemm 0.38s, cpu_mixer 0.18s, cpu_small 0.05s
+  code: prompt 159 tokens in 0.70 s, 111 new, 51.02 tok/s, 52/57 drafts kept
+PREFILL 196 positions in 0.46s = 425 tokens/s | npu_gemm 0.30s, cpu_mixer 0.11s, cpu_small 0.03s
+  list: prompt 197 tokens in 0.49 s, 128 new, 59.27 tok/s, 63/63 drafts kept
+PREFILL 155 positions in 0.33s = 463 tokens/s | npu_gemm 0.23s, cpu_mixer 0.07s, cpu_small 0.02s
+  email: prompt 156 tokens in 0.36 s, 108 new, 59.13 tok/s, 53/53 drafts kept
+PREFILL 179 positions in 0.33s = 535 tokens/s | npu_gemm 0.23s, cpu_mixer 0.07s, cpu_small 0.02s
+  config: prompt 180 tokens in 0.36 s, 128 new, 56.61 tok/s, 60/66 drafts kept
+PREFILL 163 positions in 0.40s = 409 tokens/s | npu_gemm 0.26s, cpu_mixer 0.09s, cpu_small 0.03s
+PREFILL 158 positions in 0.33s = 483 tokens/s | npu_gemm 0.23s, cpu_mixer 0.06s, cpu_small 0.02s
+PREFILL 196 positions in 0.39s = 507 tokens/s | npu_gemm 0.27s, cpu_mixer 0.08s, cpu_small 0.02s
+PREFILL 155 positions in 0.33s = 466 tokens/s | npu_gemm 0.23s, cpu_mixer 0.07s, cpu_small 0.02s
+PREFILL 179 positions in 0.66s = 273 tokens/s | npu_gemm 0.34s, cpu_mixer 0.22s, cpu_small 0.05s
+RESULT baseline repeat spec: 55.92 tok/s decode (586 tokens in 10.48 s), prompt 316.8 tok/s, APU 30.76 W (17 samples), CPU busy 69.0 %, lowest free memory 3.67 GB -> results\bench-baseline-repeat-spec.json

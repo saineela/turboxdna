@@ -1,0 +1,10 @@
+PRE cpu_load=25% free_ram_gb=6.32 builders=0 time=2026-12-26T19:06:06
+BUILT att k=1 layer: static check of 16 stream(s) ok, at most 3 transfer(s) pending per channel
+BUILT att k=2 layer: static check of 8 stream(s) ok, at most 3 transfer(s) pending per channel
+BUILT att k=4 layer: static check of 4 stream(s) ok, at most 3 transfer(s) pending per channel
+BUILT att k=8 layer: static check of 2 stream(s) ok, at most 3 transfer(s) pending per channel
+BUILT att k=1 full: static check of 16 stream(s) ok, at most 3 transfer(s) pending per channel
+BUILT att k=2 full: static check of 8 stream(s) ok, at most 3 transfer(s) pending per channel
+BUILT att k=4 full: static check of 4 stream(s) ok, at most 3 transfer(s) pending per channel
+BUILT att k=8 full: static check of 2 stream(s) ok, at most 3 transfer(s) pending per channel
+EXIT 0

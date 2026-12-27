@@ -1,0 +1,4 @@
+bench-ours-edit-k1.json: 3/5 prompts identical to the plain baseline -> MISMATCH
+  hints: first mismatch at token 30 (reference 18161, got 13831; lengths 179 and 176), reference top-1 minus top-2 logit there: 0.0179
+  rename: first mismatch at token 17 (reference 279, got 7482; lengths 365 and 384), reference top-1 minus top-2 logit there: 0.1321
+1 files compared, 2 prompts differ, 0 not repeatable, 0 not comparable

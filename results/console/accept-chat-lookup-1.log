@@ -1,0 +1,15 @@
+bench engine=ours set=chat spec=False tune=[]; available memory 5.97 GB
+NPU power mode: Default
+program for 1 rows: static check ok, at most 4 transfers queued per channel, 512 KB of instructions
+program for 8 rows: static check ok, at most 4 transfers queued per channel, 512 KB of instructions
+instruction streams of all positions made in 3.3 s
+pack cache: llama-3.2-1b-instruct-w4-rtn_v1-90b388ba466d236f.npk (0.59 GB, recipe rtn_v1) read in 0.2s
+k-row engine ready: programs for [1, 8] rows, weights hit (rtn_v1), available memory 4.94 GB
+host settings (None: the default): {'rows': 'lazy', 'threads': 1, 'NPU_WAIT': None, 'NPU_STREAMS': None, 'NPU_PICK': None, 'NPU_HOST_THREADS': None}
+[transformers] Ignoring clean_up_tokenization_spaces=True for BPE tokenizer TokenizersBackend. The clean_up_tokenization post-processing step is designed for WordPiece tokenizers and is destructive for BPE (it strips spaces before punctuation). Set clean_up_tokenization_spaces=False to suppress this warning, or set clean_up_tokenization_spaces_for_bpe_even_though_it_will_corrupt_output=True to force cleanup anyway.
+  sky: prompt 54 tokens in 0.15 s, 128 new, 47.9 tok/s, 3/8 drafts kept
+  bread: prompt 55 tokens in 0.15 s, 128 new, 47.86 tok/s, 2/9 drafts kept
+  job: prompt 53 tokens in 0.15 s, 128 new, 47.05 tok/s, 2/10 drafts kept
+  tides: prompt 47 tokens in 0.13 s, 128 new, 47.1 tok/s, 4/14 drafts kept
+  trip: prompt 49 tokens in 0.16 s, 128 new, 51.62 tok/s, 15/16 drafts kept
+RESULT ours chat k=8: 48.25 tok/s decode (635 tokens in 13.16 s), prompt 346.7 tok/s, APU 22.95 W (21 samples), CPU busy 48.0 %, lowest free memory 4.86 GB -> results\bench-ours-chat-k8.json

@@ -1,0 +1,13 @@
+program for 1 rows: static check ok, at most 4 transfers queued per channel, 512 KB of instructions
+program for 8 rows: static check ok, at most 4 transfers queued per channel, 512 KB of instructions
+NPU power mode: Default
+program for 1 rows: static check ok, at most 4 transfers queued per channel, 512 KB of instructions
+program for 8 rows: static check ok, at most 4 transfers queued per channel, 512 KB of instructions
+instruction streams of all positions made in 3.3 s
+pack cache: llama-3.2-1b-instruct-w4-rtn_v1-90b388ba466d236f.npk (0.59 GB, recipe rtn_v1) read in 0.2s
+k-row engine ready: programs for [1, 8] rows, weights hit (rtn_v1), available memory 4.17 GB
+run log: <repo>\logs\krow-20261227-011847-21720.log
+CHECK ok: rows of passes at positions 0 to 64 are bit for bit the single steps
+CHECK ok: decoding after a wrong guess is bit for bit plain decoding
+CHECK ok: 64 speculative tokens equal the plain ones ({'steps': 0, 'verifies': 15, 'accepted': 48})
+done

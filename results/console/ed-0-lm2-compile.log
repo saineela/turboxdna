@@ -1,0 +1,5 @@
+PRE cpu_load=36% free_ram_gb=6.34 builders=0 time=2026-12-26T19:06:13
+BUILT lm2 k=8 lm: static check ok, at most 2 transfer(s) pending per channel, 3 KB of instructions
+BUILT lm2 k=8 lm4: static check ok, at most 2 transfer(s) pending per channel, 3 KB of instructions
+BUILT lm2 k=8 full: static check ok, at most 4 transfer(s) pending per channel, 335 KB of instructions
+EXIT 0

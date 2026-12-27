@@ -1,0 +1,8 @@
+PRE cpu_load=22% free_ram_gb=6.36 builders=0 time=2026-12-26T19:07:38
+BUILT lm2 k=8 full: static check ok, at most 4 transfer(s) pending per channel, 335 KB of instructions
+NPU power mode: Default
+BUILT lm2 k=8 full: static check ok, at most 4 transfer(s) pending per channel, 335 KB of instructions
+RUN 1: lm2 k=8 full, first run
+  data checked against numpy; share of bf16 values equal to its rounding: {'o': 0.99463, 'w13': 0.9928, 'w2': 0.99756, 'qkv': 0.99902, 'lm': 1.0}
+SMOKE OK: one run completed in 26.461 ms, data correct
+EXIT 0

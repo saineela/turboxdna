@@ -1,0 +1,28 @@
+{
+ "npu_power_mode": "Default",
+ "data_check": "exact",
+ "formats": {
+  "w4": {
+   "macs_per_repeat": 8192,
+   "ns_per_repeat": 177.036,
+   "gmacs_per_core": 46.27,
+   "host_min_ms": [
+    3.673,
+    7.211,
+    14.342,
+    28.454
+   ]
+  },
+  "w8": {
+   "macs_per_repeat": 4096,
+   "ns_per_repeat": 123.675,
+   "gmacs_per_core": 33.12,
+   "host_min_ms": [
+    2.61,
+    5.091,
+    10.059,
+    19.926
+   ]
+  }
+ }
+}
