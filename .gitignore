@@ -1,0 +1,17 @@
+models/
+results/*.npz
+ironenv/
+tools/
+upstream/
+.superpowers/
+__pycache__/
+scripts/env.cmd
+cache/
+tmp/
+logs/
+bench/
+gui/*.exe
+gui/*.obj
+gui/*.manifest
+docs/superpowers/plans/
+docs/superpowers/specs/
