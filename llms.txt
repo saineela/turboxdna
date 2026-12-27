@@ -3,7 +3,7 @@
 > Local LLM inference on the AMD Ryzen AI Phoenix NPU (XDNA1) under Windows 11: Llama 3.2 1B Instruct in int4, custom
 > AI Engine (AIE2) kernels, speculative decoding with up to 8 token rows per pass.
 
-Measured decode speed on a Ryzen 5 240: 106.5 tok/s editing, 245.5 tok/s repeating text, 63.7 tok/s open chat (one run).
+Measured decode speed on a Ryzen 5 240: 127.0 tok/s editing, 289.0 tok/s repeating text, 67.3 tok/s open chat (medians of 3 runs).
 Prompt processing is not counted. Speeds depend on how predictable the text is. One model and one laptop tested.
 
 ## Docs

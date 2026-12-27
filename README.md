@@ -12,17 +12,18 @@ Ryzen 5 240 laptop, one 16 GB DDR5-5600 module, default NPU power mode. Decode t
 
 | Workload | TurboXDNA | Upstream engine, plain | Upstream engine, speculative |
 |---|---:|---:|---:|
-| Text editing | **106.5** | 35.5 | 51.4 |
-| Repeating / quoting | **245.5** | 28.5 | 55.9 |
-| Open chat | **63.7** | 34.0 | 33.6 |
+| Text editing | **127.0** | 35.5 | 51.4 |
+| Repeating / quoting | **289.0** | 28.5 | 55.9 |
+| Open chat | **67.3** | 34.0 | 33.6 |
 
 How to read this:
 
 - Speculative decoding depends on how predictable the text is. The 245 tok/s figure is for repetition, not general chat.
-- Edit and repeat are medians of 3 runs; chat is a single run. One edit prompt ran at 79.5 to 81.4 tok/s.
+- TurboXDNA figures are medians of 3 runs over 5 prompts each. Single prompts vary: one edit prompt ran at 91.9 tok/s, another at 205.8.
 - The upstream figures were measured on the same laptop under heavier CPU load, so the gap is somewhat overstated.
-- Package power during edit decoding was about 23 to 24 W (whole APU, not the NPU alone).
-- Raw data: [`results/v1.md`](results/v1.md) and `results/bench-baseline-*.json`.
+- Package power during edit decoding was about 19 to 24 W (whole APU, not the NPU alone).
+- Raw data: [`results/perf150.md`](results/perf150.md), [`results/v1.md`](results/v1.md) (upstream comparison) and
+  `results/bench-baseline-*.json`.
 
 ## How it works
 
