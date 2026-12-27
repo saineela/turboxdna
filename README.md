@@ -129,6 +129,9 @@ NPU for us, with [mlir-aie](https://github.com/Xilinx/mlir-aie) from AMD. The in
 from [deb0ro/xdna1-llm](https://github.com/deb0ro/xdna1-llm). EAGLE-3 is by the EAGLE authors. Details and licenses:
 [`engine/NOTICE.md`](engine/NOTICE.md).
 
+Most of the code and the design suggestions were written by **Claude** (Anthropic's AI model, in Claude Code), directed by
+[saineela](https://github.com/saineela).
+
 Built with Llama. Model weights are not included and keep their own license (Llama 3.2 Community License).
 
 TurboXDNA is an independent project, not affiliated with or endorsed by AMD. AMD, Ryzen and XDNA are AMD's trademarks.
