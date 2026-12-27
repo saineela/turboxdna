@@ -11,7 +11,8 @@ The head was trained on three inner hidden states of the target. The engine give
 
 Its cache holds one key and value row per position, made from real hidden states only: rows of guessed tokens live in draft() and
 are dropped when it returns, so a rejected guess leaves nothing behind. Rows are made when a draft is asked for, not when hidden
-states arrive: while lookup drafts, the head costs a copy of 8 KB per token.
+states arrive: while lookup drafts, the head costs a copy of 8 KB per token. warm() makes the rows that can be made on another
+thread, for the prompt: its hidden states arrive pass by pass, and the CPU is free while the NPU runs the next one.
 
 Without a compiler or without AVX-512 the same arithmetic runs in numpy (slow; the tests use it too).
 """
@@ -22,6 +23,7 @@ import json
 import os
 import shutil
 import subprocess
+import threading
 import time
 
 import numpy as np
@@ -306,13 +308,40 @@ class Eagle3Head:
         self.fused, self.window = fused, window
         self.steps = self.calls = 0      # head steps and draft() calls so far
         self.seconds = 0.0               # time inside draft()
+        self._job = self._failed = None  # warm()'s thread, and what went wrong in it
         self.reset([])
 
     def embed(self, ids):
         return as_f32(self.emb[np.asarray(ids, np.int64)])
 
     # ---- the sequence ----
+    def _wait(self):
+        """until warm()'s thread is done: everything else that touches the cache waits here first"""
+        job, self._job = self._job, None
+        if job is not None:
+            job.join()
+        failed, self._failed = self._failed, None
+        if failed is not None:
+            raise failed
+
+    def warm(self):
+        """start making the cache rows of all positions whose hidden state and next token are known, on another thread, and
+        return. Only with the kernel: numpy would hold the interpreter"""
+        a = min(self.nh, len(self.toks) - 1)
+        if self.k.lib is None or a - 1 <= self.nkv:
+            return
+        self._wait()
+
+        def work():
+            try:
+                self._catch_up(a)
+            except Exception as e:   # shown by the next call
+                self._failed = e
+        self._job = threading.Thread(target=work, daemon=True)
+        self._job.start()
+
     def reset(self, prompt=()):
+        self._wait()
         self.toks = [int(t) for t in prompt]
         cap = 1024
         self.H = np.zeros((cap, D), np.float32)          # final hidden state (or fused input) per position
@@ -338,6 +367,7 @@ class Eagle3Head:
 
     def observe(self, t, rows):
         """rows [n, 2048]: the final hidden states of positions t .. t + n - 1, all of accepted tokens"""
+        self._wait()
         rows = np.asarray(rows, np.float32)
         if t > self.nh:
             raise ValueError(f"hidden states from position {t}, but only {self.nh} are known")
@@ -414,6 +444,7 @@ class Eagle3Head:
         if n < 1 or not self.ready():
             return [], []
         t0 = time.perf_counter()
+        self._wait()
         a = len(self.toks) - 1                       # position of the last known token
         self._room(a + n + 16)
         x = self._step(self._catch_up(a), self.toks[a], a - 1)

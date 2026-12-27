@@ -456,3 +456,37 @@ def test_no_resuming_when_the_head_disagrees_or_the_guess_was_the_heads_own():
     d.push(90)
     d.push(55)                                      # the head's own guess 91 was wrong: it was not copied from anywhere
     assert d._behind() is None
+
+
+class WarmHead(FakeHead):
+    warmed = 0
+
+    def warm(self):
+        self.warmed += 1
+
+
+def test_feed_prompt_hands_the_states_over_pass_by_pass():
+    from ngpu.draft import feed_prompt
+
+    class Rows(HiddenEngine):
+        feed_rows = True
+
+        def feed(self, ids, on_rows=None):
+            for t in range(0, len(ids), 3):
+                on_rows(t, [(t + i, x) for i, x in enumerate(ids[t:t + 3])])
+            return self.first
+
+    head = WarmHead(FRESH)
+    eng, d = Rows(FRESH), HeadDrafter(head, adaptive=False)
+    assert feed_prompt(eng, d, PROMPT) == eng.first
+    assert head.seen == len(PROMPT) and head.warmed == 2 and d.hist == PROMPT
+
+    class Whole(HiddenEngine):                   # an engine that only has all states at the end
+        def feed(self, ids):
+            self.hidden = [(i, x) for i, x in enumerate(ids)]
+            return self.first
+
+    head = WarmHead(FRESH)
+    eng, d = Whole(FRESH), HeadDrafter(head, adaptive=False)
+    assert feed_prompt(eng, d, PROMPT) == eng.first
+    assert head.seen == len(PROMPT) and head.warmed == 0 and d.hist == PROMPT

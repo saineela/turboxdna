@@ -217,8 +217,9 @@ class RowEngine:
             raise ValueError(f"KV cache full: position {t} of {self.L.tmax} with programs for {self.sizes} rows")
         return min((k for k in fit if k >= n), default=max(fit))
 
-    def _rows(self, toks, t, last_only=False):
-        """toks at positions t, t + 1, ..: logits after each (or only after the last), in as few passes as the sizes allow"""
+    def _rows(self, toks, t, last_only=False, on_rows=None):
+        """toks at positions t, t + 1, ..: logits after each (or only after the last), in as few passes as the sizes allow.
+        on_rows(position, hidden states): called after every pass with its rows' final hidden states"""
         if not 0 <= t or t + len(toks) > self.L.tmax:
             raise ValueError(f"positions {t} to {t + len(toks) - 1}: the cache has {self.L.tmax}")
         if self.rows == "lazy" and not last_only and len(toks) > 1 and self._size(len(toks), t) >= len(toks):
@@ -231,6 +232,8 @@ class RowEngine:
             want = range(len(part)) if not last_only else [len(part) - 1] if i == len(toks) else []
             out += self._pass(part, t + i - len(part), k, want)
             hidden.append(self.hidden)
+            if on_rows is not None:
+                on_rows(t + i - len(part), self.hidden)
         self.hidden = hidden[0] if len(hidden) == 1 else torch.cat(hidden)
         return out
 
@@ -249,10 +252,14 @@ class RowEngine:
             raise ValueError(f"{len(drafts)} guesses, at most {kd.ROWS - 1}")
         return self._rows(toks, int(t))
 
-    def feed(self, ids, start=0, **_):
-        """the prompt ids from position start on, through the same program as decoding; the last position's logits"""
+    feed_rows = True   # feed() takes on_rows
+
+    def feed(self, ids, start=0, on_rows=None, **_):
+        """the prompt ids from position start on, through the same program as decoding; the last position's logits.
+        on_rows(position, hidden states) is called after every pass, so that a draft head can work on the prompt while the
+        next pass runs"""
         assert 0 <= start < len(ids) and start <= self.nfed
-        return self._rows([int(i) for i in ids[start:]], start, last_only=True)[0]
+        return self._rows([int(i) for i in ids[start:]], start, last_only=True, on_rows=on_rows)[0]
 
     def reset(self, q=0):
         """a new sequence. The cache keeps its old contents: no row reads behind its own position"""

@@ -13,7 +13,7 @@ import os
 import sys
 
 from ngpu import models, npu_lock
-from ngpu.draft import HeadDrafter, LookupK, spec_generate_k
+from ngpu.draft import HeadDrafter, LookupK, feed_prompt, spec_generate_k
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ENGINE = os.path.join(ROOT, "engine")
@@ -69,15 +69,16 @@ def load_engine(args, out):
 def answer(eng, drafter, pick, ids, n, eos, k=K, on_start=None, on_token=None):
     """at most n new tokens after the prompt ids, as ngpu.bench makes them"""
     eng.reset()
-    lg = eng.feed(ids)
-    if on_start:
-        on_start()
     if not isinstance(drafter, HeadDrafter):
+        lg = eng.feed(ids)
+        if on_start:
+            on_start()
         drafter.reset(ids)
         return spec_generate_k(eng.step, eng.step_verify_k, lg, len(ids), n, pick, drafter, k, eos=eos, tmax=eng.tmax,
                                on_token=on_token)
-    drafter.start(ids)
-    drafter.observe(0, eng.hidden)
+    lg = feed_prompt(eng, drafter, ids)
+    if on_start:
+        on_start()
     return spec_generate_k(eng.step, eng.step_verify_k, lg, len(ids), n, pick, drafter, k, eos=eos, tmax=eng.tmax,
                            hidden=lambda: eng.hidden, on_token=on_token)
 

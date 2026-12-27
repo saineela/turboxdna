@@ -310,3 +310,59 @@ def test_head_in_the_accept_loop(weights, emb):
     assert head.draft(1)[0] == quiet.draft(1)[0] and head.nkv == quiet.nkv == n
     assert np.allclose(head.K[:, :n], quiet.K[:, :n], atol=1e-4)
     assert np.allclose(head.V[:, :n], quiet.V[:, :n], atol=1e-4)
+
+
+def test_attention_kernel_equals_torch():
+    import torch
+    import torch.nn.functional as F
+    k = avx512_kernel()
+    rng = np.random.default_rng(8)
+    cap = 300
+    K, V = (rng.standard_normal((H.NKV, cap, H.HD)).astype(np.float32) for _ in range(2))
+    q = (3 * rng.standard_normal((H.NH, H.HD))).astype(np.float32)
+    for lo, n in ((0, 1), (0, 17), (5, 200), (0, 300), (299, 1)):
+        want = F.scaled_dot_product_attention(torch.from_numpy(q.reshape(H.NKV, -1, H.HD)), torch.from_numpy(K[:, lo:lo + n]),
+                                              torch.from_numpy(V[:, lo:lo + n])).numpy().reshape(H.NH, H.HD)
+        assert np.allclose(k.attend(q, K, V, lo, n), want, rtol=0, atol=2e-5)
+    with pytest.raises(ValueError):
+        k.attend(q, K, V, 290, 11)
+
+
+def test_warm_makes_the_rows_a_draft_would(weights, emb):
+    """the prompt's rows made on the other thread, pass by pass, are the rows of a head that got all states at once"""
+    avx512_kernel()
+    Hs = hidden(len(TOKS))
+    a, b = make(weights, emb, kernel="avx512"), make(weights, emb, kernel="avx512")
+    a.reset(TOKS)
+    a.observe(0, Hs[:len(TOKS) - 1])
+    b.reset(TOKS)
+    for t in range(0, len(TOKS) - 1, 8):
+        b.observe(t, Hs[t:min(t + 8, len(TOKS) - 1)])
+        b.warm()
+    b.warm()                                     # nothing left to do
+    b._wait()
+    assert b.nkv == len(TOKS) - 2                # every row but the one the first draft makes with its token
+    x, y = a.draft(3), b.draft(3)
+    assert x[0] == y[0] and np.allclose(x[1], y[1], rtol=1e-3)
+    assert np.allclose(a.K[:, :a.nkv], b.K[:, :b.nkv], atol=1e-5) and np.allclose(a.V[:, :a.nkv], b.V[:, :b.nkv], atol=1e-5)
+
+
+def test_warm_s_failure_shows_at_the_next_call(weights, emb, monkeypatch):
+    avx512_kernel()
+    h = make(weights, emb, kernel="avx512")
+    h.reset(TOKS)
+    h.observe(0, hidden(len(TOKS) - 1))
+    monkeypatch.setattr(h, "_catch_up", lambda a: 1 / 0)
+    h.warm()
+    with pytest.raises(ZeroDivisionError):
+        h.draft(1)
+    monkeypatch.undo()
+    assert len(h.draft(2)[0]) == 2               # and the head goes on
+
+
+def test_without_the_kernel_warm_does_nothing(weights, emb):
+    h = make(weights, emb)
+    h.reset(TOKS)
+    h.observe(0, hidden(20))
+    h.warm()
+    assert h._job is None and h.nkv == 0

@@ -14,7 +14,8 @@ Writes results/bench-<engine>-<set>[-spec][-k<k>][-eagle3][-tune-<knobs>].json; 
 reference file bench-baseline-<set>.json. New tokens per prompt are set per prompt set in ngpu/prompts.json.
 
 tok_s is decode speed: tokens produced by decode runs / their seconds, over all prompts of the set. The first token of
-an answer comes out of the prompt pass, so it is in prompt_tok_s's time and is not counted in tok_s.
+an answer comes out of the prompt pass, so it is in prompt_tok_s's time and is not counted in tok_s. With --drafter eagle3 the
+draft head reads the prompt during the prompt's passes (on the CPU, while the NPU runs), which is prompt time too.
 Greedy, no repetition penalty, stops at an end-of-turn token. Every prompt is run twice:
   1. the timed pass, with nothing else of ours running: all speeds come from it;
   2. the power pass, the same generations with the upstream hw_sampler.py running (it costs CPU time and slows the
@@ -247,7 +248,7 @@ def main(argv=None):
         power_mode = npu_power_mode()
         log(f"NPU power mode: {power_mode}")
         if args.verify_k:
-            from ngpu.draft import LookupK, spec_generate_k
+            from ngpu.draft import LookupK, feed_prompt, spec_generate_k
         if choice:
             log(f"model {model_dir}: {models.describe(choice)}")
             try:
@@ -289,15 +290,16 @@ def main(argv=None):
             """returns (new tokens, prompt seconds, decode seconds, decode wall window, speculation counters)"""
             eng.reset()
             p0 = time.perf_counter()
-            lg = eng.feed(prompt_ids)
+            if spec and drafter is not None:
+                # the head's cache rows of the prompt are made while the prompt's passes run: prompt time, as the passes
+                c0, s0 = dict(drafter.counts), head.seconds
+                lg = feed_prompt(eng, drafter, prompt_ids)
+            else:
+                lg = eng.feed(prompt_ids)
             p1 = time.perf_counter()
             stats = {}
             w0, t0 = time.time(), time.perf_counter()
             if spec and drafter is not None:
-                # inside the decode time: the head's cache rows of the prompt are made at its first draft
-                c0, s0 = dict(drafter.counts), head.seconds
-                drafter.start(prompt_ids)
-                drafter.observe(0, eng.hidden)
                 new = spec_generate_k(eng.step, eng.step_verify_k, lg, len(prompt_ids), n, pick, drafter, args.verify_k, eos=eos,
                                       tmax=eng.tmax, stats=stats, hidden=lambda: eng.hidden)
                 stats["drafter"] = dict({key: v - c0[key] for key, v in drafter.counts.items()}, head_s=round(head.seconds - s0, 4))

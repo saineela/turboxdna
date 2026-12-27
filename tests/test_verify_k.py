@@ -85,6 +85,18 @@ def test_other_programs_give_the_same_bits(make, plain, sizes):
 
 
 @needs_cl
+def test_feed_hands_out_every_pass_s_hidden_states(make):
+    e = make(1, 8)
+    e.reset()
+    seen = []
+    lg = e.feed(IDS[:21], on_rows=lambda t, rows: seen.append((t, rows.clone())))
+    assert [(t, len(r)) for t, r in seen] == [(0, 8), (8, 8), (16, 5)]
+    assert torch.equal(torch.cat([r for _, r in seen]), e.hidden)
+    e.reset()
+    vc.same(e.feed(IDS[:21]), lg, "the logits do not depend on the listener")
+
+
+@needs_cl
 def test_against_a_float_model(make, plain):
     h, want = ke.SmallModel().reference(IDS[:40])
     e = make(1, 8)

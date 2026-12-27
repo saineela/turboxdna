@@ -72,6 +72,19 @@ def spec_generate_k(step, verify_k, lg, t, n, pick, lookup, k, eos=(), tmax=None
         t += used + 1  # later slots hold rejected guesses; the next pass overwrites them
 
 
+def feed_prompt(eng, drafter, ids):
+    """the prompt through the engine and into a HeadDrafter (start and the hidden states); the logits after its last token.
+    Where the engine hands out the hidden states pass by pass (the k-row engine), the head works on them while the NPU runs
+    the next pass, instead of all at once before the first guess"""
+    if getattr(eng, "feed_rows", False):
+        drafter.start(ids)
+        return eng.feed(ids, on_rows=drafter.feed)
+    lg = eng.feed(ids)
+    drafter.start(ids)
+    drafter.observe(0, eng.hidden)
+    return lg
+
+
 def _pick(pick, rows, i):
     """pick(rows[i]). A pick marked by_row (the engine's greedy one) is the token that rows.token(i) gives, where the rows have
     that: the k-row engine's rows then need not make the logits"""
@@ -161,6 +174,13 @@ class HeadDrafter(LookupK):
     def observe(self, t, rows):
         if self.head is not None:
             self.head.observe(t, rows)
+
+    def feed(self, t, rows):
+        """observe() for the prompt's passes: the head starts on its rows at once, on its own thread, if it can"""
+        self.observe(t, rows)
+        warm = getattr(self.head, "warm", None)
+        if warm is not None:
+            warm()
 
     def match(self, tail=(), least=2):
         """the longest end of history + tail (max_n .. least tokens) that occurred in the history before: (its length, the index
