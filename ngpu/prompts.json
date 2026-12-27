@@ -1,0 +1,76 @@
+{
+ "note": "Fixed prompts; do not edit after results exist. The code in the 'edit' set is copied unchanged from the Python 3.13.0 standard library (shlex, colorsys, difflib, heapq, textwrap), PSF License Version 2, Copyright Python Software Foundation.",
+ "max_new_tokens": {
+  "chat": 128,
+  "edit": 384,
+  "repeat": 128
+ },
+ "sets": {
+  "chat": [
+   {
+    "id": "sky",
+    "text": "Explain in a few paragraphs why the sky is blue during the day and red at sunset."
+   },
+   {
+    "id": "bread",
+    "text": "I want to bake my first loaf of bread this weekend. What should I know before I start?"
+   },
+   {
+    "id": "job",
+    "text": "I have a job interview on Monday and I get very nervous. How can I prepare?"
+   },
+   {
+    "id": "tides",
+    "text": "How do the Moon and the Sun cause ocean tides?"
+   },
+   {
+    "id": "trip",
+    "text": "Suggest a relaxed three day itinerary for a first visit to Kyoto."
+   }
+  ],
+  "edit": [
+   {
+    "id": "hints",
+    "text": "Add type hints to this Python function and keep the behaviour unchanged. Print the whole function.\n\n```python\ndef quote(s):\n    \"\"\"Return a shell-escaped version of the string *s*.\"\"\"\n    if not s:\n        return \"''\"\n    if _find_unsafe(s) is None:\n        return s\n\n    # use single quotes, and put single quotes into double quotes\n    # the string $'b is then quoted as '$'\"'\"'b'\n    return \"'\" + s.replace(\"'\", \"'\\\"'\\\"'\") + \"'\"\n```"
+   },
+   {
+    "id": "rename",
+    "text": "In this function, rename the variable maxc to largest and minc to smallest. Print the whole function.\n\n```python\ndef rgb_to_hls(r, g, b):\n    maxc = max(r, g, b)\n    minc = min(r, g, b)\n    sumc = (maxc+minc)\n    rangec = (maxc-minc)\n    l = sumc/2.0\n    if minc == maxc:\n        return 0.0, l, 0.0\n    if l <= 0.5:\n        s = rangec / sumc\n    else:\n        s = rangec / (2.0-maxc-minc)  # Not always 2.0-sumc: gh-106498.\n    rc = (maxc-r) / rangec\n    gc = (maxc-g) / rangec\n    bc = (maxc-b) / rangec\n    if r == maxc:\n        h = bc-gc\n    elif g == maxc:\n        h = 2.0+rc-bc\n    else:\n        h = 4.0+gc-rc\n    h = (h/6.0) % 1.0\n    return h, l, s\n```"
+   },
+   {
+    "id": "validate",
+    "text": "Change this function so that it raises TypeError if word is not a string. Print the whole function.\n\n```python\ndef get_close_matches(word, possibilities, n=3, cutoff=0.6):\n    \"\"\"Use SequenceMatcher to return list of the best \"good enough\" matches.\n\n    word is a sequence for which close matches are desired (typically a\n    string).\n\n    possibilities is a list of sequences against which to match word\n    (typically a list of strings).\n\n    Optional arg n (default 3) is the maximum number of close matches to\n    return.  n must be > 0.\n\n    Optional arg cutoff (default 0.6) is a float in [0, 1].  Possibilities\n    that don't score at least that similar to word are ignored.\n\n    The best (no more than n) matches among the possibilities are returned\n    in a list, sorted by similarity score, most similar first.\n\n    >>> get_close_matches(\"appel\", [\"ape\", \"apple\", \"peach\", \"puppy\"])\n    ['apple', 'ape']\n    >>> import keyword as _keyword\n    >>> get_close_matches(\"wheel\", _keyword.kwlist)\n    ['while']\n    >>> get_close_matches(\"Apple\", _keyword.kwlist)\n    []\n    >>> get_close_matches(\"accept\", _keyword.kwlist)\n    ['except']\n    \"\"\"\n\n    if not n >  0:\n        raise ValueError(\"n must be > 0: %r\" % (n,))\n    if not 0.0 <= cutoff <= 1.0:\n        raise ValueError(\"cutoff must be in [0.0, 1.0]: %r\" % (cutoff,))\n    result = []\n    s = SequenceMatcher()\n    s.set_seq2(word)\n    for x in possibilities:\n        s.set_seq1(x)\n        if s.real_quick_ratio() >= cutoff and \\\n           s.quick_ratio() >= cutoff and \\\n           s.ratio() >= cutoff:\n            result.append((s.ratio(), x))\n\n    # Move the best scorers to head of list\n    result = _nlargest(n, result)\n    # Strip scores for the best n matches\n    return [x for score, x in result]\n```"
+   },
+   {
+    "id": "comments",
+    "text": "Rewrite the comments in this function so a beginner can follow them. Print the whole function.\n\n```python\ndef _siftdown(heap, startpos, pos):\n    newitem = heap[pos]\n    # Follow the path to the root, moving parents down until finding a place\n    # newitem fits.\n    while pos > startpos:\n        parentpos = (pos - 1) >> 1\n        parent = heap[parentpos]\n        if newitem < parent:\n            heap[pos] = parent\n            pos = parentpos\n            continue\n        break\n    heap[pos] = newitem\n```"
+   },
+   {
+    "id": "fix",
+    "text": "Change this function so that lines containing only whitespace are kept exactly as they are. Print the whole function.\n\n```python\ndef dedent(text):\n    \"\"\"Remove any common leading whitespace from every line in `text`.\n\n    This can be used to make triple-quoted strings line up with the left\n    edge of the display, while still presenting them in the source code\n    in indented form.\n\n    Note that tabs and spaces are both treated as whitespace, but they\n    are not equal: the lines \"  hello\" and \"\\\\thello\" are\n    considered to have no common leading whitespace.\n\n    Entirely blank lines are normalized to a newline character.\n    \"\"\"\n    # Look for the longest leading string of spaces and tabs common to\n    # all lines.\n    margin = None\n    text = _whitespace_only_re.sub('', text)\n    indents = _leading_whitespace_re.findall(text)\n    for indent in indents:\n        if margin is None:\n            margin = indent\n\n        # Current line more deeply indented than previous winner:\n        # no change (previous winner is still on top).\n        elif indent.startswith(margin):\n            pass\n\n        # Current line consistent with and no deeper than previous winner:\n        # it's the new winner.\n        elif margin.startswith(indent):\n            margin = indent\n\n        # Find the largest common whitespace between current line and previous\n        # winner.\n        else:\n            for i, (x, y) in enumerate(zip(margin, indent)):\n                if x != y:\n                    margin = margin[:i]\n                    break\n\n    # sanity check (testing/debugging only)\n    if 0 and margin:\n        for line in text.split(\"\\n\"):\n            assert not line or line.startswith(margin), \\\n                   \"line = %r, margin = %r\" % (line, margin)\n\n    if margin:\n        text = re.sub(r'(?m)^' + margin, '', text)\n    return text\n```"
+   }
+  ],
+  "repeat": [
+   {
+    "id": "prose",
+    "text": "Repeat the following text exactly, word for word, with no introduction:\n\nThe lighthouse on the northern point was built after two fishing boats were lost in a single winter. Its keeper climbed one hundred and twelve steps every evening to light the lamp, and every morning he climbed them again to clean the glass. When the lamp was finally automated, the village kept the keeper's cottage as a small museum, with his logbooks open on the table. Visitors can still read the entries about storms, passing ships, and the night a whale was seen close to the rocks. The last page says only that the weather was calm and the supper was good."
+   },
+   {
+    "id": "code",
+    "text": "Repeat the following text exactly, word for word, with no introduction:\n\nclass Stack:\n    def __init__(self):\n        self.items = []\n\n    def push(self, item):\n        self.items.append(item)\n\n    def pop(self):\n        if not self.items:\n            raise IndexError('pop from empty stack')\n        return self.items.pop()\n\n    def peek(self):\n        if not self.items:\n            raise IndexError('peek at empty stack')\n        return self.items[-1]\n\n    def is_empty(self):\n        return len(self.items) == 0\n\n    def __len__(self):\n        return len(self.items)\n"
+   },
+   {
+    "id": "list",
+    "text": "Repeat the following text exactly, word for word, with no introduction:\n\nPacking list for the camping weekend:\n1. Two-person tent with rain cover and eight pegs\n2. Sleeping bags rated for five degrees\n3. Foam mats, one for each person\n4. Gas stove, one full canister and a lighter\n5. Cooking pot, two mugs, two bowls and spoons\n6. Water filter and three litres of drinking water\n7. Oats, dried fruit, pasta, sauce and coffee\n8. First aid kit with plasters and antiseptic\n9. Head torches with spare batteries\n10. Warm hat, gloves and a waterproof jacket\n11. Printed map, compass and the booking receipt\n12. Bin bags, so that nothing is left behind\n"
+   },
+   {
+    "id": "email",
+    "text": "Repeat the following text exactly, word for word, with no introduction:\n\nSubject: Change of meeting room for Thursday\n\nHello everyone,\n\nThe quarterly planning meeting on Thursday has moved from the second floor room to the large room next to reception, because the projector upstairs is being repaired. The start time is still half past nine. Please bring your draft budget figures and a short list of the three things your team most needs next quarter. If you cannot attend, send your notes to Priya by Wednesday afternoon so that she can present them for you. Coffee will be available from nine o'clock.\n\nThank you,\nMartin\n"
+   },
+   {
+    "id": "config",
+    "text": "Repeat the following text exactly, word for word, with no introduction:\n\n{\n  \"service\": \"inventory-api\",\n  \"port\": 8080,\n  \"log_level\": \"info\",\n  \"database\": {\n    \"host\": \"db.internal\",\n    \"port\": 5432,\n    \"name\": \"inventory\",\n    \"pool_size\": 10,\n    \"timeout_seconds\": 30\n  },\n  \"cache\": {\n    \"enabled\": true,\n    \"max_entries\": 5000,\n    \"ttl_seconds\": 300\n  },\n  \"features\": {\n    \"bulk_import\": true,\n    \"audit_trail\": true,\n    \"beta_search\": false\n  }\n}\n"
+   }
+  ]
+ }
+}
